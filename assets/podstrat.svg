@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+  <title>聚策 PodStrat</title>
+  <rect width="256" height="256" rx="52" fill="#C7ED42"/>
+  <path fill="#181A18" d="M70 60h70c34 0 56 20 56 51s-22 51-54 51h-24l-21 36H63l31-53c7-12 17-17 31-17h15c15 0 23-7 23-18s-9-18-23-18h-40v21l-30 23V60Z"/>
+</svg>
