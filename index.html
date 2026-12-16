@@ -1,15 +1,119 @@
-<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>聚策 PodStrat</title><meta name="description" content="聚策 PodStrat，开发 Mac 本地语音输入工具语记，以及美股基本面研究产品 Spontra。">
-<link rel="canonical" href="https://podstrat.github.io/"><link rel="icon" href="assets/podstrat.svg" type="image/svg+xml"><link rel="stylesheet" href="site.css">
-</head><body>
-<header class="wrap header"><a class="wordmark" href="./" aria-label="聚策首页">PODSTRAT <span>聚策</span></a><nav aria-label="主导航"><a href="#products">产品</a><a href="#about">关于</a><a href="https://github.com/PodStrat">GitHub ↗</a></nav></header>
-<main class="wrap">
-<section class="hero" aria-labelledby="headline"><div class="hero-copy"><h1 id="headline">把复杂的信息，<br>变成清楚的判断</h1><p>聚策做两类工具：让表达少一些打断，让投资研究多一些依据。</p><a class="button" href="#products">查看产品 <span aria-hidden="true">↓</span></a></div><img class="contours" src="assets/contours.svg" width="680" height="510" alt=""></section>
-<section id="products" aria-labelledby="products-heading"><h2 id="products-heading">产品</h2>
-<article class="project"><div class="identity"><img src="assets/yuji.svg" width="56" height="56" alt=""><h3>语记 <span>Yuji</span></h3></div><p>Mac 上的本地语音输入工具。听写、翻译和改写，都在当前应用里完成。</p><a href="https://podstrat.github.io/Yuji/">访问语记官网 <span aria-hidden="true">↗</span></a></article>
-<article class="project"><div class="identity"><img class="spontra" src="assets/spontra.svg" width="56" height="56" alt=""><h3>Spontra</h3></div><p>面向个人投资者的美股基本面研究 iOS App。用财报证据和估值情景，理解经营变化可能如何影响股价。</p><a href="https://github.com/Paikchu/Spontra">查看项目 <span aria-hidden="true">↗</span></a></article>
-</section>
-<section id="about" class="about" aria-labelledby="about-heading"><h2 id="about-heading">关于聚策</h2><p>好工具不该让人多做一遍工作。语记把说出来的话直接写到光标处，Spontra 把公司披露里的数据和估值假设放在一起，让研究结论有据可查。</p></section>
-</main><footer class="wrap footer"><b>聚策 PodStrat</b><a href="https://github.com/PodStrat">公司 GitHub ↗</a></footer>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta id="theme-color-meta" name="theme-color" content="#faf9f6">
+  <script>
+  try {
+    var s = localStorage.getItem("color-scheme");
+    if (s === "light" || s === "dark") {
+      document.querySelector('meta[name="color-scheme"]').content = s;
+    }
+    var dark = s === "dark" || (s !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.getElementById("theme-color-meta").content = dark ? "#111311" : "#faf9f6";
+    var q = new URLSearchParams(location.search).get("lang");
+    var norm = function (v) {
+      if (!v) return null;
+      var l = v.trim().toLowerCase();
+      if (l === "zh" || l.indexOf("zh-") === 0) return "zh-CN";
+      if (l === "en" || l.indexOf("en-") === 0) return "en";
+      return null;
+    };
+    var lang = norm(q);
+    if (lang) {
+      localStorage.setItem("podstrat-lang", lang);
+    } else {
+      lang = norm(localStorage.getItem("podstrat-lang"));
+    }
+    if (!lang) {
+      var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      lang = Array.prototype.some.call(list, function (x) { return /^zh\b/i.test(x || ""); }) ? "zh-CN" : "en";
+    }
+    document.documentElement.lang = lang;
+  } catch (e) {}
+  </script>
+  <title>聚策 PodStrat</title>
+  <meta name="description" content="聚策 PodStrat，开发 Mac 离线语音输入与文件处理工具语记（Yuji），以及美股基本面研究应用 Spontra。">
+  <link rel="canonical" href="https://podstrat.github.io/">
+  <link rel="icon" href="assets/podstrat.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css?v=2">
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main" data-i18n="skip">跳到正文</a>
+
+  <header class="wrap header">
+    <a class="wordmark" href="./" aria-label="聚策 PodStrat 首页">PODSTRAT <span class="wordmark-zh" lang="zh-CN">聚策</span></a>
+    <nav aria-label="主导航">
+      <a href="#products" data-i18n="nav.products">产品</a>
+      <a href="#about" data-i18n="nav.about">关于</a>
+      <a class="nav-github" href="https://github.com/PodStrat"><span data-i18n="nav.github">GitHub</span> <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="语言">
+        <button type="button" data-set-lang="zh-CN" lang="zh-CN" aria-pressed="true">中文</button>
+        <button type="button" data-set-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle">
+        <span class="theme-option if-light">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+          </svg>
+          <span class="visually-hidden" data-i18n="theme.toDark">切换到深色主题</span>
+        </span>
+        <span class="theme-option if-dark">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <span class="visually-hidden" data-i18n="theme.toLight">切换到浅色主题</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 id="headline"><span data-i18n="hero.line1">把复杂的信息，</span><br><span data-i18n="hero.line2">变成清楚的判断</span></h1>
+        <p data-i18n="hero.lead">聚策做两类工具：让表达少一些打断，让投资研究多一些依据。</p>
+        <a class="button" href="#products"><span data-i18n="hero.cta">查看产品</span> <span aria-hidden="true">↓</span></a>
+      </div>
+      <img class="contours" src="assets/contours.svg" width="680" height="510" alt="">
+    </section>
+
+    <section id="products" aria-labelledby="products-heading">
+      <h2 id="products-heading" data-i18n="products.heading">产品</h2>
+      <article class="project">
+        <div class="identity">
+          <img src="assets/yuji.svg?v=c75c366f" width="56" height="56" alt="">
+          <h3><span data-i18n="yuji.name">语记</span> <span id="yuji-subname" lang="en">Yuji</span></h3>
+        </div>
+        <p data-i18n="yuji.desc">Mac 上的离线语音输入与文件处理工具。在当前应用里直接听写、中英互译与改写，也能在 Finder 中用语音处理文件。</p>
+        <a href="https://podstrat.github.io/Yuji/"><span data-i18n="yuji.link">访问语记官网</span> <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="project">
+        <div class="identity">
+          <img class="spontra" src="assets/spontra.svg" width="56" height="56" alt="">
+          <h3>Spontra</h3>
+        </div>
+        <p data-i18n="spontra.desc">面向个人投资者的美股基本面研究 iOS 应用。聚合 SEC 披露、业务地图、估值情景、宏观与持仓分析，配以持续跟进的 AI 研究智能体。</p>
+        <a href="https://github.com/Paikchu/Spontra"><span data-i18n="spontra.link">查看项目</span> <span aria-hidden="true">↗</span></a>
+      </article>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-heading">
+      <h2 id="about-heading" data-i18n="about.heading">关于聚策</h2>
+      <p data-i18n="about.body">好工具不该让人多做一遍工作。语记把口述直接变成光标处的文字与本机文件结果，Spontra 把 SEC 披露、业务结构、估值假设与持仓脉络放在一起，让每一次研究判断都有据可查。</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <b data-i18n="footer.brand">聚策 PodStrat</b>
+    <a href="https://github.com/PodStrat"><span data-i18n="footer.github">公司 GitHub</span> <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <script src="site.js?v=2"></script>
+</body>
+</html>
