@@ -34,11 +34,11 @@
     document.documentElement.lang = lang;
   } catch (e) {}
   </script>
-  <title>Spontra | 美股基本面研究 iOS 应用</title>
-  <meta name="description" content="Spontra 是面向个人投资者的美股基本面研究 iOS 应用。聚合 SEC 披露、业务地图、估值情景、宏观定锚与持仓推演，原生构建于 iPhone 与 iPad。">
+  <title>Spontra | 你的个人投研经理</title>
+  <meta name="description" content="Spontra 是你的个人投研经理。替你完成风控、仓位控制、基本面、估值、技术面与宏观分析，不用懂专业知识，也不用天天盯消息，就能像专业基金一样维护自己的账户。">
   <link rel="canonical" href="https://podstrat.github.io/Spontra/">
   <link rel="icon" href="../assets/spontra.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css?v=1">
+  <link rel="stylesheet" href="site.css?v=2">
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -56,18 +56,16 @@
       <path d="M12 14.6 15.5 11.1"/>
       <circle cx="12" cy="14.6" r="1.5" fill="currentColor" stroke="none"/>
     </symbol>
-    <symbol viewBox="0 0 24 24" id="i-stream">
-      <path d="M9.4 4.01A8.4 8.4 0 1 1 4.58 8.06"/>
-      <circle cx="6.6" cy="5.57" r="1.1" fill="currentColor" stroke="none"/>
-      <path d="M16.44 13.19A4.6 4.6 0 1 1 12.4 7.42"/>
-      <path d="m12 12 4.5-4.5"/>
-      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/>
-    </symbol>
     <symbol viewBox="0 0 24 24" id="i-business">
       <path d="M7.4 20V5.4A1.4 1.4 0 0 1 8.8 4h4.6a1.4 1.4 0 0 1 1.4 1.4V20"/>
       <path d="M7.4 12.2H5A1.4 1.4 0 0 0 3.6 13.6V20"/>
       <path d="M14.8 8.6H19a1.4 1.4 0 0 1 1.4 1.4V20"/>
       <path d="M3.6 20h16.8M10.2 8.1H12m-1.8 3.7H12m-1.8 3.7H12"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" id="i-technicals">
+      <path d="M3 16.5 8.5 11l4 3.5L20.5 6.5"/>
+      <path d="M16 6.5h4.5V11"/>
+      <path d="M3 19.5h18"/>
     </symbol>
     <symbol viewBox="0 0 24 24" id="i-macro">
       <path d="M3 18h18M4.5 14.5l4.2-4.4 4.1 2.7 6.2-6.8"/>
@@ -126,21 +124,52 @@
 
     <section class="hero" aria-labelledby="headline">
       <div class="hero-copy wrap">
-        <h1 id="headline"><span data-i18n="hero.h1a">穿透财报原件，</span><span class="accent-phrase" data-i18n="hero.h1b">看清估值依据。</span></h1>
-        <p class="hero-lead" data-i18n="hero.lead">财报拆解、业务地图、估值情景、宏观与持仓分析，原生构建于 iPhone 与 iPad。</p>
+        <h1 id="headline"><span data-i18n="hero.h1a">不懂金融，不盯消息，</span><br><span class="accent-phrase" data-i18n="hero.h1b">像专业基金一样管账户。</span></h1>
+        <p class="hero-lead" data-i18n="hero.lead">Spontra 是你的个人投研经理。替你做好风控、仓位控制、基本面、估值、技术面与宏观分析，复杂工作交给我们，你只需看懂结论。</p>
       </div>
 
-      <div class="research-show wrap" role="group" aria-label="切换 Spontra 功能演示">
+      <div class="research-show wrap" role="group" aria-label="选择个人投研经理能力演示">
         <div class="research-stage">
           <canvas class="curves" aria-hidden="true"></canvas>
           <div class="focus-stage">
-            <div class="focus-card" data-mode="valuation">
+            <div class="focus-card" data-mode="risk">
               <div class="focus-head">
                 <div class="focus-title">
-                  <b>Alphabet Inc.</b>
-                  <span data-i18n="hero.val.sub">GOOGL · 估值光谱</span>
+                  <b data-i18n="hero.risk.title">个人投研经理 · 风控与仓位</b>
+                  <span data-i18n="hero.risk.sub">无需盯盘 · 主动守护账户</span>
                 </div>
-                <strong class="num" data-i18n="hero.val.price">$138.40</strong>
+                <span class="up" data-i18n="hero.risk.status">风控已达标</span>
+              </div>
+              <div class="focus-grid num">
+                <div><small data-i18n="hero.risk.m1">单只占比</small><b>23.4%</b></div>
+                <div><small data-i18n="hero.risk.m2">现金安全垫</small><b>18.0%</b></div>
+                <div><small data-i18n="hero.risk.m3">安全红线</small><b>25.0%</b></div>
+              </div>
+              <p class="focus-foot" data-i18n="hero.risk.foot">建议将偏重持仓小幅减仓 5%，降低波动同时留足现金缓冲。</p>
+            </div>
+
+            <div class="focus-card" data-mode="fundamentals" hidden>
+              <div class="focus-head">
+                <div class="focus-title">
+                  <b data-i18n="hero.fun.title">基本面体检 · Alphabet</b>
+                  <span data-i18n="hero.fun.sub">最新季度财报已读完并核实</span>
+                </div>
+                <span class="up" data-i18n="hero.fun.status">健康向好</span>
+              </div>
+              <div class="focus-signal">
+                <span class="signal-mark up" aria-hidden="true"><svg class="icon"><use href="#i-arrowUp"/></svg></span>
+                <p data-i18n="hero.fun.text">云业务增长 31% 且利润率继续提升，核心搜索业务保持稳健，没有新增财务隐患。</p>
+              </div>
+              <p class="focus-foot" data-i18n="hero.fun.foot">已替你读完几百页公告并核对原文，只保留真正影响持股的结论。</p>
+            </div>
+
+            <div class="focus-card" data-mode="valuation" hidden>
+              <div class="focus-head">
+                <div class="focus-title">
+                  <b data-i18n="hero.val.title">估值判断 · Alphabet</b>
+                  <span data-i18n="hero.val.sub">不用懂公式，一眼看贵还是便宜</span>
+                </div>
+                <strong class="num">$138.40</strong>
               </div>
               <div class="spectrum">
                 <div class="spectrum-track">
@@ -148,90 +177,55 @@
                   <span class="spectrum-pin" style="--pos: 30.7%"></span>
                 </div>
                 <div class="spectrum-labels num">
-                  <span><small data-i18n="hero.val.bearLabel">悲观</small> $112</span>
-                  <span><small data-i18n="hero.val.baseLabel">基准</small> $156</span>
+                  <span><small data-i18n="hero.val.bearLabel">保守</small> $112</span>
+                  <span><small data-i18n="hero.val.baseLabel">正常</small> $156</span>
                   <span><small data-i18n="hero.val.bullLabel">乐观</small> $198</span>
                 </div>
               </div>
-              <p class="focus-foot up num" data-i18n="hero.val.foot">基准隐含 +12.7% 上行空间 · 市场隐含 CAGR 10.4%</p>
+              <p class="focus-foot up num" data-i18n="hero.val.foot">当前价格处于合理偏低区间，较正常价值仍有 +12.7% 安全边际。</p>
             </div>
 
-            <div class="focus-card" data-mode="filings" hidden>
+            <div class="focus-card" data-mode="technicals" hidden>
               <div class="focus-head">
                 <div class="focus-title">
-                  <b>FY26 Q3 · Form 10-Q</b>
-                  <span data-i18n="hero.fil.sub">Alphabet · SEC EDGAR 申报</span>
+                  <b data-i18n="hero.tech.title">技术面节奏 · Alphabet</b>
+                  <span data-i18n="hero.tech.sub">不用学 K 线，看清趋势与支撑</span>
                 </div>
-                <span class="num" data-i18n="hero.fil.date">2026-10-29</span>
+                <span class="up" data-i18n="hero.tech.status">震荡上行</span>
               </div>
-              <div class="focus-signal">
-                <span class="signal-mark up" aria-hidden="true"><svg class="icon"><use href="#i-arrowUp"/></svg></span>
-                <p data-i18n="hero.fil.text">Cloud 营业利润率升至 17.1%，自研 TPU 集群支撑单位算力成本下降。</p>
+              <div class="focus-grid num">
+                <div><small data-i18n="hero.tech.m1">下方支撑</small><b>$132.5</b></div>
+                <div><small data-i18n="hero.tech.m2">上方压力</small><b>$150.0</b></div>
+                <div><small data-i18n="hero.tech.m3">操作节奏</small><b data-i18n="hero.tech.v3">可分批</b></div>
               </div>
-              <p class="focus-foot" data-i18n="hero.fil.foot">独立审查已核验 · 关联 14 处 SEC 申报原文段落</p>
-            </div>
-
-            <div class="focus-card" data-mode="business" hidden>
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.biz.title">分部营收结构</b>
-                  <span data-i18n="hero.biz.sub">FY26 Q3 · 营业部口径</span>
-                </div>
-                <strong class="num" data-i18n="hero.biz.total">$88.3B</strong>
-              </div>
-              <div class="prop-bar" aria-hidden="true">
-                <span style="flex: 38; background: var(--accent);"></span>
-                <span style="flex: 49; background: var(--up);"></span>
-                <span style="flex: 13; background: var(--muted);"></span>
-              </div>
-              <div class="focus-rows num">
-                <div><span>Google Cloud</span><span>38% · +31% YoY</span></div>
-                <div><span>Core Search</span><span>49% · +13% YoY</span></div>
-                <div><span>YouTube &amp; Other</span><span>13% · +11% YoY</span></div>
-              </div>
+              <p class="focus-foot" data-i18n="hero.tech.foot">中期趋势健康且未短期过热，无需追高，回踩支撑区更从容。</p>
             </div>
 
             <div class="focus-card" data-mode="macro" hidden>
               <div class="focus-head">
                 <div class="focus-title">
-                  <b data-i18n="hero.mac.title">宏观定锚舞台</b>
-                  <span data-i18n="hero.mac.sub">八大支柱利率与流动性账本</span>
+                  <b data-i18n="hero.mac.title">宏观大环境</b>
+                  <span data-i18n="hero.mac.sub">不用刷新闻，环境变化主动告知</span>
                 </div>
-                <span class="up" data-i18n="hero.mac.regime">温和扩张</span>
+                <span class="up" data-i18n="hero.mac.regime">偏宽松</span>
               </div>
               <div class="focus-grid num">
-                <div><small data-i18n="hero.mac.m1">10Y-2Y 利差</small><b>+24 bps</b></div>
-                <div><small data-i18n="hero.mac.m2">10Y 实际利率</small><b>1.92%</b></div>
-                <div><small data-i18n="hero.mac.m3">HY 信用利差</small><b>312 bps</b></div>
+                <div><small data-i18n="hero.mac.m1">利率曲线</small><b data-i18n="hero.mac.v1">转正</b></div>
+                <div><small data-i18n="hero.mac.m2">资金压力</small><b data-i18n="hero.mac.v2">缓和</b></div>
+                <div><small data-i18n="hero.mac.m3">避险情绪</small><b data-i18n="hero.mac.v3">平稳</b></div>
               </div>
-              <p class="focus-foot" data-i18n="hero.mac.foot">长端实际利率回落，高久期科技股估值倍数的贴现压力趋缓。</p>
-            </div>
-
-            <div class="focus-card" data-mode="agent" hidden>
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.agt.title">持仓调仓推演</b>
-                  <span data-i18n="hero.agt.sub">只读模拟 · NVDA 减仓 5%</span>
-                </div>
-                <span class="up" data-i18n="hero.agt.pass">风控已达标</span>
-              </div>
-              <div class="focus-grid num">
-                <div><small data-i18n="hero.agt.m1">单票权重</small><b>23.4%</b></div>
-                <div><small data-i18n="hero.agt.m2">现金比例</small><b>18.0%</b></div>
-                <div><small data-i18n="hero.agt.m3">上限红线</small><b>25.0%</b></div>
-              </div>
-              <p class="focus-foot" data-i18n="hero.agt.foot">仅基于当前持仓与风控规则做只读推演，不自动触发下单。</p>
+              <p class="focus-foot" data-i18n="hero.mac.foot">当前资金环境对成长股友好；若气候转紧会提前提醒你调整防御仓位。</p>
             </div>
           </div>
         </div>
 
         <div class="hero-controls">
           <div class="modes" role="group" aria-label="选择核心模块">
-            <button type="button" data-mode="valuation" aria-pressed="true" data-i18n="modes.valuation">估值</button>
-            <button type="button" data-mode="filings" aria-pressed="false" data-i18n="modes.filings">财报</button>
-            <button type="button" data-mode="business" aria-pressed="false" data-i18n="modes.business">业务</button>
+            <button type="button" data-mode="risk" aria-pressed="true" data-i18n="modes.risk">风控仓位</button>
+            <button type="button" data-mode="fundamentals" aria-pressed="false" data-i18n="modes.fundamentals">基本面</button>
+            <button type="button" data-mode="valuation" aria-pressed="false" data-i18n="modes.valuation">估值</button>
+            <button type="button" data-mode="technicals" aria-pressed="false" data-i18n="modes.technicals">技术面</button>
             <button type="button" data-mode="macro" aria-pressed="false" data-i18n="modes.macro">宏观</button>
-            <button type="button" data-mode="agent" aria-pressed="false" data-i18n="modes.agent">智能体</button>
           </div>
         </div>
       </div>
@@ -239,39 +233,172 @@
   </div>
 
   <main id="features" tabindex="-1">
+    <section id="risk" class="chapter" aria-labelledby="title-risk">
+      <div class="wrap chapter-layout">
+        <div class="chapter-copy">
+          <div class="category">
+            <svg class="icon" aria-hidden="true"><use href="#i-agent"/></svg>
+            <strong data-i18n="ch1.cat">风控与仓位控制</strong>
+            <span lang="en">Risk &amp; Sizing</span>
+          </div>
+          <h2 id="title-risk"><span data-i18n="ch1.h2a">先守住风险底线，</span><br><span data-i18n="ch1.h2b">再决定买多少。</span></h2>
+          <p data-i18n="ch1.desc">像基金风控官一样实时盯着单票占比、期权敞口与现金缓冲。调整前先用大白话问一句，就能提前看清结果。</p>
+          <div class="segmented-control sim-switch" role="group" aria-label="选择调仓推演比例">
+            <button type="button" data-sim="trim5" aria-pressed="true" data-i18n="ch1.sim5">减仓 5%</button>
+            <button type="button" data-sim="trim10" aria-pressed="false" data-i18n="ch1.sim10">减仓 10%</button>
+            <button type="button" data-sim="hold" aria-pressed="false" data-i18n="ch1.sim0">保持不动</button>
+          </div>
+        </div>
+
+        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="风控与仓位推演演示">
+          <div class="scene scene-agent">
+            <div class="ios-sheet">
+              <div class="stage-block step-a briefing-bar">
+                <strong data-i18n="ch1.briefTitle">投研经理主动提醒</strong>
+                <span data-i18n="ch1.briefBody">NVDA 含期权敞口升至 28.4%，超出你设定的 25% 单票安全上限。</span>
+              </div>
+
+              <div class="stage-block step-b chat-bubble">
+                <span data-i18n="ch1.promptLabel">用大白话问一句</span>
+                <p id="sim-prompt" data-i18n="ch1.prompt5">“如果把 NVDA 减仓 5%，账户风险和现金缓冲会变成多少？”</p>
+              </div>
+
+              <div class="stage-block step-c">
+                <div class="sheet-top compact">
+                  <strong class="sheet-ticker" data-i18n="ch1.simCardTitle">调整前仓位推演</strong>
+                  <span id="sim-status" class="up" data-i18n="ch1.status5">已回到安全仓位</span>
+                </div>
+                <div class="focus-grid num">
+                  <div><small data-i18n="ch1.m1">单只占比</small><b id="sim-weight">23.4%</b></div>
+                  <div><small data-i18n="ch1.m2">现金安全垫</small><b id="sim-cash">18.0%</b></div>
+                  <div><small data-i18n="ch1.m3">安全上限</small><b>25.0%</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            <span class="step-list">
+              <button type="button" class="step s0"><i></i><span data-i18n="ch1.s0">主动提醒</span></button>
+              <button type="button" class="step s1"><i></i><span data-i18n="ch1.s1">试算仓位</span></button>
+              <button type="button" class="step s2"><i></i><span data-i18n="ch1.s2">守住红线</span></button>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="fundamentals" class="chapter" aria-labelledby="title-fundamentals">
+      <div class="wrap chapter-layout">
+        <div class="chapter-copy">
+          <div class="category">
+            <svg class="icon" aria-hidden="true"><use href="#i-business"/></svg>
+            <strong data-i18n="ch2.cat">基本面获取</strong>
+            <span lang="en">Fundamentals</span>
+          </div>
+          <h2 id="title-fundamentals"><span data-i18n="ch2.h2a">几百页财报和公告，</span><br><span data-i18n="ch2.h2b">提炼成几句大白话。</span></h2>
+          <p data-i18n="ch2.desc">不用自己蹲财报、翻英文公告，也不必担心被碎片消息带偏。每份公司变化都拆清业务结构，并经双重核对留存出处。</p>
+        </div>
+
+        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="基本面拆解与来源核对演示">
+          <div class="scene scene-fundamentals">
+            <div class="ios-sheet">
+              <div class="sheet-top">
+                <div>
+                  <strong class="sheet-ticker" data-i18n="ch2.title">Alphabet · 季度基本面体检</strong>
+                  <span class="sheet-sub" data-i18n="ch2.sub">最新季报已读完并完成拆解</span>
+                </div>
+                <strong class="num">$88.3B</strong>
+              </div>
+
+              <div class="stage-block step-a signal-row">
+                <span class="signal-mark up" aria-hidden="true"><svg class="icon"><use href="#i-arrowUp"/></svg></span>
+                <div>
+                  <b data-i18n="ch2.sigTitle">盈利能力继续增强，没有新增风险</b>
+                  <p data-i18n="ch2.sigBody">云业务增长 31% 带动整体利润抬升，搜索主业现金流稳健。</p>
+                </div>
+              </div>
+
+              <div class="stage-block step-b">
+                <div class="prop-bar" aria-hidden="true">
+                  <span style="flex: 38; background: var(--accent);"></span>
+                  <span style="flex: 49; background: var(--up);"></span>
+                  <span style="flex: 13; background: var(--muted);"></span>
+                </div>
+                <div class="seg-list num">
+                  <div class="seg-row">
+                    <div>
+                      <b>Google Cloud</b>
+                      <span data-i18n="ch2.seg1">利润率继续提升，企业 AI 需求加速落地</span>
+                    </div>
+                    <strong class="up">38% · +31%</strong>
+                  </div>
+                  <div class="seg-row">
+                    <div>
+                      <b data-i18n="ch2.seg2Title">核心搜索业务</b>
+                      <span data-i18n="ch2.seg2">稳定贡献现金流，基本盘保持扎实</span>
+                    </div>
+                    <strong>49% · +13%</strong>
+                  </div>
+                  <div class="seg-row">
+                    <div>
+                      <b data-i18n="ch2.seg3Title">YouTube 与其他</b>
+                      <span data-i18n="ch2.seg3">订阅与品牌广告保持平稳增长</span>
+                    </div>
+                    <strong>13% · +11%</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-block step-c verify-row">
+                <svg class="icon up" aria-hidden="true"><use href="#i-check"/></svg>
+                <span data-i18n="ch2.verify">已双重核对原始财报 · 每一条结论均可回查原文段落，不凭空编造</span>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            <span class="step-list">
+              <button type="button" class="step s0"><i></i><span data-i18n="ch2.s0">看懂变化</span></button>
+              <button type="button" class="step s1"><i></i><span data-i18n="ch2.s1">拆清业务</span></button>
+              <button type="button" class="step s2"><i></i><span data-i18n="ch2.s2">核对出处</span></button>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="valuation" class="chapter" aria-labelledby="title-valuation">
       <div class="wrap chapter-layout">
         <div class="chapter-copy">
           <div class="category">
             <svg class="icon" aria-hidden="true"><use href="#i-valuation"/></svg>
-            <strong data-i18n="ch1.cat">估值情景</strong>
+            <strong data-i18n="ch3.cat">估值判断</strong>
             <span lang="en">Valuation</span>
           </div>
-          <h2 id="title-valuation"><span data-i18n="ch1.h2a">看懂市场定价，</span><br><span data-i18n="ch1.h2b">校准安全边际。</span></h2>
-          <p data-i18n="ch1.desc">对比悲观、基准与乐观三档模型，并排检视市场现价隐含的增长假设与预期差。</p>
+          <h2 id="title-valuation"><span data-i18n="ch3.h2a">不用懂估值公式，</span><br><span data-i18n="ch3.h2b">也能看清贵还是便宜。</span></h2>
+          <p data-i18n="ch3.desc">把复杂的财务模型变成直观的价格标尺：保守值多少、正常值多少、乐观值多少，当前买安全边际够不够，一眼看清。</p>
           <div class="segmented-control scenario-switch" role="group" aria-label="选择估值情景">
-            <button type="button" data-scenario="bear" aria-pressed="false" data-i18n="ch1.bear">悲观</button>
-            <button type="button" data-scenario="base" aria-pressed="true" data-i18n="ch1.base">基准</button>
-            <button type="button" data-scenario="bull" aria-pressed="false" data-i18n="ch1.bull">乐观</button>
+            <button type="button" data-scenario="bear" aria-pressed="false" data-i18n="ch3.bear">保守看</button>
+            <button type="button" data-scenario="base" aria-pressed="true" data-i18n="ch3.base">正常看</button>
+            <button type="button" data-scenario="bull" aria-pressed="false" data-i18n="ch3.bull">乐观</button>
           </div>
         </div>
 
-        <figure class="demo" data-step="2" data-durations="1500,1500,1600" aria-label="估值情景与预期差演示">
+        <figure class="demo" data-step="2" data-durations="1500,1500,1600" aria-label="估值标尺与安全边际演示">
           <div class="scene scene-valuation">
             <div class="ios-sheet">
               <div class="sheet-top">
                 <div>
                   <strong class="sheet-ticker">GOOGL</strong>
-                  <span class="sheet-sub" data-i18n="ch1.sheetSub">估值区间与市场隐含预期</span>
+                  <span class="sheet-sub" data-i18n="ch3.sheetSub">合理价值区间与当前定价对比</span>
                 </div>
                 <div class="sheet-price num">
                   <strong id="val-fair-price">$156.00</strong>
-                  <span id="val-upside" class="up" data-i18n="ch1.upsideBase">基准 +12.7%</span>
+                  <span id="val-upside" class="up" data-i18n="ch3.upsideBase">正常 +12.7%</span>
                 </div>
               </div>
 
               <div class="stage-block step-a">
-                <svg class="spectrum-svg" viewBox="0 0 420 110" role="img" aria-label="估值正态分布与情景锚点">
+                <svg class="spectrum-svg" viewBox="0 0 420 110" role="img" aria-label="估值区间分布与现价定位">
                   <path class="dist-fill" d="M20 90 C85 90, 125 22, 210 22 C295 22, 335 90, 400 90 Z"/>
                   <path class="dist-line" d="M20 90 C85 90, 125 22, 210 22 C295 22, 335 90, 400 90"/>
                   <line class="dist-axis" x1="20" y1="90" x2="400" y2="90"/>
@@ -281,162 +408,97 @@
                   <circle id="val-case-dot" class="dist-case-dot" cx="210" cy="22" r="5"/>
                 </svg>
                 <div class="axis-meta num">
-                  <span id="val-market-note" data-i18n="ch1.marketNote">现价 $138.40</span>
-                  <span id="val-case-note" data-i18n="ch1.caseBaseNote">基准目标 $156.00</span>
+                  <span id="val-market-note" data-i18n="ch3.marketNote">现价 $138.40</span>
+                  <span id="val-case-note" data-i18n="ch3.caseBaseNote">正常目标 $156.00</span>
                 </div>
               </div>
 
               <div class="stage-block step-b">
                 <div class="metric-row num">
-                  <span data-i18n="ch1.m1">3Y 营收 CAGR</span>
+                  <span data-i18n="ch3.m1">未来三年年均增长</span>
                   <strong id="val-cagr">13.0%</strong>
                 </div>
                 <div class="metric-row num">
-                  <span data-i18n="ch1.m2">稳定期营业利润率</span>
+                  <span data-i18n="ch3.m2">长期盈利水平</span>
                   <strong id="val-margin">32.0%</strong>
                 </div>
                 <div class="metric-row num">
-                  <span data-i18n="ch1.m3">终值倍数 (EV/EBIT)</span>
+                  <span data-i18n="ch3.m3">对应估值倍数</span>
                   <strong id="val-multiple">21.0x</strong>
                 </div>
               </div>
 
               <div class="stage-block step-c gap-callout">
-                <span data-i18n="ch1.gapLabel">市场预期差</span>
-                <p id="val-gap-text" data-i18n="ch1.gapBase">现价隐含 Cloud 利润率停留在 13%，低于基准路径中的 17% 稳态假设。</p>
+                <span data-i18n="ch3.gapLabel">经理判断</span>
+                <p id="val-gap-text" data-i18n="ch3.gapBase">当前股价还未充分反映云业务盈利改善，仍留有约 +12.7% 安全边际。</p>
               </div>
             </div>
           </div>
           <figcaption>
             <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch1.s0">定位现价</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch1.s1">展开情景</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch1.s2">核对预期差</span></button>
+              <button type="button" class="step s0"><i></i><span data-i18n="ch3.s0">对照现价</span></button>
+              <button type="button" class="step s1"><i></i><span data-i18n="ch3.s1">切换情景</span></button>
+              <button type="button" class="step s2"><i></i><span data-i18n="ch3.s2">看清边际</span></button>
             </span>
           </figcaption>
         </figure>
       </div>
     </section>
 
-    <section id="filings" class="chapter" aria-labelledby="title-filings">
+    <section id="technicals" class="chapter" aria-labelledby="title-technicals">
       <div class="wrap chapter-layout">
         <div class="chapter-copy">
           <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-stream"/></svg>
-            <strong data-i18n="ch2.cat">财报与审查</strong>
-            <span lang="en">Filings</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-technicals"/></svg>
+            <strong data-i18n="ch4.cat">技术面分析</strong>
+            <span lang="en">Technicals</span>
           </div>
-          <h2 id="title-filings"><span data-i18n="ch2.h2a">每条财报结论，</span><br><span data-i18n="ch2.h2b">都回溯到原件段落。</span></h2>
-          <p data-i18n="ch2.desc">按公告披露日整理 10-Q 与 10-K 关键变化，经独立审查核验后再发布，点击即可查看原件引文。</p>
+          <h2 id="title-technicals"><span data-i18n="ch4.h2a">不用学会看 K 线，</span><br><span data-i18n="ch4.h2b">也能把握买卖节奏。</span></h2>
+          <p data-i18n="ch4.desc">自动识别中期趋势、关键支撑压力位与短期过热信号。好公司也不必盲目追高，帮你用更稳妥的节奏分批应对。</p>
         </div>
 
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="财报披露与独立审查溯源演示">
-          <div class="scene scene-filings">
+        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="技术面趋势与支撑压力位演示">
+          <div class="scene scene-technicals">
             <div class="ios-sheet">
               <div class="sheet-top">
                 <div>
-                  <strong class="sheet-ticker" data-i18n="ch2.doc">FY26 Q3 · Form 10-Q</strong>
-                  <span class="sheet-sub" data-i18n="ch2.filed">披露日期 2026-10-29 · 截至 2026-09-30</span>
+                  <strong class="sheet-ticker" data-i18n="ch4.title">GOOGL · 技术面与节奏</strong>
+                  <span class="sheet-sub" data-i18n="ch4.sub">趋势结构 · 支撑压力 · 短期温度</span>
                 </div>
-                <span class="num muted-text">EDGAR</span>
-              </div>
-
-              <div class="stage-block step-a signal-row">
-                <span class="signal-mark up" aria-hidden="true"><svg class="icon"><use href="#i-arrowUp"/></svg></span>
-                <div>
-                  <b data-i18n="ch2.sigTitle">营业利润率同比扩张 +2.6 pp</b>
-                  <p data-i18n="ch2.sigBody">Cloud 收入同比增长 31% 至 $11.4B，规模效应抵消基础设施折旧抬升。</p>
-                </div>
-              </div>
-
-              <div class="stage-block step-b verify-row">
-                <svg class="icon up" aria-hidden="true"><use href="#i-check"/></svg>
-                <span data-i18n="ch2.review">独立审查已通过 · 0 项 P0/P1 未决异议 · 宿主复算校验一致</span>
-              </div>
-
-              <blockquote class="stage-block step-c quote-box">
-                <p data-i18n="ch2.quote">“Google Cloud operating income increased to $1.95B for the three months ended September 30, 2026, compared to $0.86B in the prior year period.”</p>
-                <footer data-i18n="ch2.cite">来源：Item 2 MD&amp;A · 段落引用 #sec-10q-2026q3-p18</footer>
-              </blockquote>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch2.s0">捕获 SEC 披露</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch2.s1">独立审查核验</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch2.s2">溯源原件段落</span></button>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="business" class="chapter" aria-labelledby="title-business">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-business"/></svg>
-            <strong data-i18n="ch3.cat">业务地图</strong>
-            <span lang="en">Business</span>
-          </div>
-          <h2 id="title-business"><span data-i18n="ch3.h2a">拆开增长引擎，</span><br><span data-i18n="ch3.h2b">看清每一块业务。</span></h2>
-          <p data-i18n="ch3.desc">把分部营收构成、利润率变化与跨期商业观察组织在一起，快速定位核心驱动力。</p>
-        </div>
-
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="业务地图与分部拆解演示">
-          <div class="scene scene-business">
-            <div class="ios-sheet">
-              <div class="sheet-top">
-                <div>
-                  <strong class="sheet-ticker" data-i18n="ch3.title">业务结构树 · GOOGL</strong>
-                  <span class="sheet-sub" data-i18n="ch3.sub">同口径分部比较 · FY26 Q3</span>
-                </div>
-                <strong class="num">$88.3B</strong>
+                <strong class="up" data-i18n="ch4.status">震荡上行</strong>
               </div>
 
               <div class="stage-block step-a">
-                <div class="prop-bar" aria-hidden="true">
-                  <span style="flex: 38; background: var(--accent);"></span>
-                  <span style="flex: 49; background: var(--up);"></span>
-                  <span style="flex: 13; background: var(--muted);"></span>
+                <svg class="tech-svg" viewBox="0 0 420 116" role="img" aria-label="价格趋势与支撑压力区间示意">
+                  <rect class="tech-zone-res" x="14" y="12" width="392" height="18" rx="4"/>
+                  <rect class="tech-zone-sup" x="14" y="76" width="392" height="18" rx="4"/>
+                  <path class="tech-ma" d="M18 86 C95 82, 165 72, 240 60 C305 50, 355 44, 398 38"/>
+                  <path class="tech-line" d="M18 92 L62 79 L98 85 L146 65 L186 72 L236 48 L278 58 L330 34 L362 46 L398 31"/>
+                  <circle class="dist-case-dot" cx="398" cy="31" r="4.5"/>
+                </svg>
+                <div class="axis-meta num">
+                  <span data-i18n="ch4.axisLeft">下方支撑 $132.5</span>
+                  <span data-i18n="ch4.axisRight">上方压力 $150.0</span>
                 </div>
               </div>
 
-              <div class="stage-block step-b seg-list num">
-                <div class="seg-row">
-                  <div>
-                    <b>Google Cloud</b>
-                    <span data-i18n="ch3.seg1">营业利润率 17.1% (+3.4 pp YoY)</span>
-                  </div>
-                  <strong class="up">38% · +31%</strong>
-                </div>
-                <div class="seg-row">
-                  <div>
-                    <b>Search &amp; Other</b>
-                    <span data-i18n="ch3.seg2">商业查询量与 AI 摘要转化稳健</span>
-                  </div>
-                  <strong>49% · +13%</strong>
-                </div>
-                <div class="seg-row">
-                  <div>
-                    <b>YouTube &amp; Network</b>
-                    <span data-i18n="ch3.seg3">订阅与品牌广告双轮驱动</span>
-                  </div>
-                  <strong>13% · +11%</strong>
-                </div>
+              <div class="stage-block step-b focus-grid num">
+                <div><small data-i18n="ch4.m1">趋势方向</small><b data-i18n="ch4.v1">震荡上行</b></div>
+                <div><small data-i18n="ch4.m2">距支撑位</small><b>4.3%</b></div>
+                <div><small data-i18n="ch4.m3">短期温度</small><b data-i18n="ch4.v3">适中未热</b></div>
               </div>
 
               <div class="stage-block step-c gap-callout">
-                <span data-i18n="ch3.noteLabel">跨期观察记录</span>
-                <p data-i18n="ch3.noteBody">上期“企业 AI 工作负载积压增长”观察在本季获营收增速确认，利润率连续三季提升。</p>
+                <span data-i18n="ch4.ruleLabel">操作节奏建议</span>
+                <p data-i18n="ch4.ruleBody">中期上升结构保持完好，短期未出现过热信号。无需追高，靠近支撑区可分批布局。</p>
               </div>
             </div>
           </div>
           <figcaption>
             <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch3.s0">拆解分部占比</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch3.s1">对照跨期观察</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch3.s2">定位核心驱动</span></button>
+              <button type="button" class="step s0"><i></i><span data-i18n="ch4.s0">识别趋势</span></button>
+              <button type="button" class="step s1"><i></i><span data-i18n="ch4.s1">标出价位</span></button>
+              <button type="button" class="step s2"><i></i><span data-i18n="ch4.s2">提示节奏</span></button>
             </span>
           </figcaption>
         </figure>
@@ -448,108 +510,54 @@
         <div class="chapter-copy">
           <div class="category">
             <svg class="icon" aria-hidden="true"><use href="#i-macro"/></svg>
-            <strong data-i18n="ch4.cat">宏观定锚</strong>
+            <strong data-i18n="ch5.cat">宏观分析</strong>
             <span lang="en">Macro</span>
           </div>
-          <h2 id="title-macro"><span data-i18n="ch4.h2a">跟踪流动性与利率，</span><br><span data-i18n="ch4.h2b">给估值定下坐标。</span></h2>
-          <p data-i18n="ch4.desc">同步收益率曲线、实际利率与信用利差账本，将宏观制度变化直接关联至资产估值与风控规则。</p>
+          <h2 id="title-macro"><span data-i18n="ch5.h2a">不用天天刷新闻，</span><br><span data-i18n="ch5.h2b">大环境变了主动告诉你。</span></h2>
+          <p data-i18n="ch5.desc">后台持续监测利率升降、资金松紧与避险情绪，不必每天刷财经资讯，直接把宏观变化翻译成对你持仓的影响。</p>
         </div>
 
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="宏观定锚与收益率曲线演示">
+        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="宏观环境与账户联动演示">
           <div class="scene scene-macro">
             <div class="ios-sheet">
               <div class="sheet-top">
                 <div>
-                  <strong class="sheet-ticker" data-i18n="ch4.title">宏观流动性账本</strong>
-                  <span class="sheet-sub" data-i18n="ch4.sub">美债曲线 · 实际利率 · 信用利差</span>
+                  <strong class="sheet-ticker" data-i18n="ch5.title">市场宏观气候</strong>
+                  <span class="sheet-sub" data-i18n="ch5.sub">利率 · 资金松紧 · 避险情绪</span>
                 </div>
-                <strong class="up" data-i18n="ch4.regime">温和扩张</strong>
+                <strong class="up" data-i18n="ch5.regime">偏宽松</strong>
               </div>
 
               <div class="stage-block step-a focus-grid num">
-                <div><small data-i18n="ch4.m1">10Y-2Y 利差</small><b>+24 bps</b></div>
-                <div><small data-i18n="ch4.m2">10Y 实际利率</small><b>1.92%</b></div>
-                <div><small data-i18n="ch4.m3">HY 信用利差</small><b>312 bps</b></div>
+                <div><small data-i18n="ch5.m1">长短利率差</small><b>+0.24%</b></div>
+                <div><small data-i18n="ch5.m2">实际利率</small><b>1.92%</b></div>
+                <div><small data-i18n="ch5.m3">避险情绪</small><b data-i18n="ch5.v3">平稳</b></div>
               </div>
 
               <div class="stage-block step-b">
-                <svg class="macro-svg" viewBox="0 0 420 96" role="img" aria-label="收益率利差走势示意">
+                <svg class="macro-svg" viewBox="0 0 420 96" role="img" aria-label="宏观环境变化趋势">
                   <line class="dist-axis" x1="16" y1="54" x2="404" y2="54"/>
                   <path class="macro-prior" d="M16 74 C76 76, 130 68, 185 60 C250 51, 325 46, 404 42"/>
                   <path class="macro-line" d="M16 68 C78 66, 132 58, 194 46 C262 34, 330 28, 404 22"/>
                   <circle class="dist-case-dot" cx="404" cy="22" r="4"/>
                 </svg>
                 <div class="axis-meta num">
-                  <span data-i18n="ch4.axisLeft">6 个月前 -18 bps</span>
-                  <span data-i18n="ch4.axisRight">当前 +24 bps</span>
+                  <span data-i18n="ch5.axisLeft">6 个月前偏紧</span>
+                  <span data-i18n="ch5.axisRight">当前偏宽松</span>
                 </div>
               </div>
 
               <div class="stage-block step-c gap-callout">
-                <span data-i18n="ch4.ruleLabel">风控联动阈值</span>
-                <p data-i18n="ch4.ruleBody">已订阅：当 10Y-2Y 利差跌破 0 bps 或 HY OAS 突破 400 bps 时，自动生成离线简报提醒。</p>
+                <span data-i18n="ch5.ruleLabel">对持仓的影响</span>
+                <p data-i18n="ch5.ruleBody">当前资金环境相对友好；一旦市场避险情绪急升或利率异常，会主动发简报提醒你加强防御。</p>
               </div>
             </div>
           </div>
           <figcaption>
             <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch4.s0">监测利率与利差</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch4.s1">识别流动性状态</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch4.s2">联动风控阈值</span></button>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="agent" class="chapter" aria-labelledby="title-agent">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-agent"/></svg>
-            <strong data-i18n="ch5.cat">智能体与持仓</strong>
-            <span lang="en">Agent</span>
-          </div>
-          <h2 id="title-agent"><span data-i18n="ch5.h2a">带着你的持仓提问，</span><br><span data-i18n="ch5.h2b">先推演再做决定。</span></h2>
-          <p data-i18n="ch5.desc">在首页与持久研究智能体对话，结合离线风控简报与调仓前后对比，实时检验单票权重与保证金安全垫。</p>
-          <div class="segmented-control sim-switch" role="group" aria-label="选择调仓推演比例">
-            <button type="button" data-sim="trim5" aria-pressed="true" data-i18n="ch5.sim5">减仓 5%</button>
-            <button type="button" data-sim="trim10" aria-pressed="false" data-i18n="ch5.sim10">减仓 10%</button>
-            <button type="button" data-sim="hold" aria-pressed="false" data-i18n="ch5.sim0">保持不动</button>
-          </div>
-        </div>
-
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="研究智能体与持仓调仓推演演示">
-          <div class="scene scene-agent">
-            <div class="ios-sheet">
-              <div class="stage-block step-a briefing-bar">
-                <strong data-i18n="ch5.briefTitle">离线简报 · 1 条风控提醒</strong>
-                <span data-i18n="ch5.briefBody">NVDA 含期权敞口升至 28.4%，高于 25% 单票红线。</span>
-              </div>
-
-              <div class="stage-block step-b chat-bubble">
-                <span data-i18n="ch5.promptLabel">你的提问</span>
-                <p id="sim-prompt" data-i18n="ch5.prompt5">“如果把 NVDA 减仓 5%，组合单票权重和现金比例会变成多少？”</p>
-              </div>
-
-              <div class="stage-block step-c">
-                <div class="sheet-top compact">
-                  <strong class="sheet-ticker" data-i18n="ch5.simCardTitle">只读调仓推演</strong>
-                  <span id="sim-status" class="up" data-i18n="ch5.status5">已符合 25% 单票上限</span>
-                </div>
-                <div class="focus-grid num">
-                  <div><small data-i18n="ch5.m1">单票权重</small><b id="sim-weight">23.4%</b></div>
-                  <div><small data-i18n="ch5.m2">现金比例</small><b id="sim-cash">18.0%</b></div>
-                  <div><small data-i18n="ch5.m3">单票红线</small><b>25.0%</b></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch5.s0">收到离线简报</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch5.s1">对话发起推演</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch5.s2">核对风控红线</span></button>
+              <button type="button" class="step s0"><i></i><span data-i18n="ch5.s0">监测大环境</span></button>
+              <button type="button" class="step s1"><i></i><span data-i18n="ch5.s1">判断气候变化</span></button>
+              <button type="button" class="step s2"><i></i><span data-i18n="ch5.s2">关联你的账户</span></button>
             </span>
           </figcaption>
         </figure>
@@ -563,7 +571,7 @@
             <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
             <strong data-i18n="inst.cat">获取 Spontra</strong>
           </div>
-          <h2 id="install-title"><span data-i18n="inst.h2a">从第一家公司</span><br><span data-i18n="inst.h2b">开始研究。</span></h2>
+          <h2 id="install-title"><span data-i18n="inst.h2a">把专业投研团队，</span><br><span data-i18n="inst.h2b">装进你的手机。</span></h2>
           <a class="download" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">
             <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
             <span data-i18n="inst.cta">申请 TestFlight 体验</span>
@@ -579,15 +587,15 @@
           <ol class="install-steps">
             <li>
               <b data-i18n="inst.st1t">加入 TestFlight 或本地构建</b>
-              <p data-i18n="inst.st1p">发邮件申请 TestFlight 内部测试邀请，或从 SpontraApp 仓库使用 Xcode 直接运行。</p>
+              <p data-i18n="inst.st1p">发邮件申请 TestFlight 内部测试邀请，或从 SpontraApp 仓库用 Xcode 直接运行。</p>
             </li>
             <li>
-              <b data-i18n="inst.st2t">免登录浏览公开研究</b>
-              <p data-i18n="inst.st2p">所有已发布的财报拆解、业务地图与估值研究均可直接查看；受邀账号可使用邮箱验证码同步自选股与持仓。</p>
+              <b data-i18n="inst.st2t">不用学金融，也不用看新闻</b>
+              <p data-i18n="inst.st2p">打开即可看懂公司基本面、估值与技术节奏；受邀账号可用邮箱验证码同步自选与持仓。</p>
             </li>
             <li>
-              <b data-i18n="inst.st3t">开启持续跟踪</b>
-              <p data-i18n="inst.st3p">在公司页对比估值情景与 SEC 原文，或在主页直接向研究智能体提问并设置个人风控红线。</p>
+              <b data-i18n="inst.st3t">像专业基金一样打理账户</b>
+              <p data-i18n="inst.st3p">自动盯住仓位比例与安全红线，环境变化时主动简报提醒，需要调仓前先试算结果。</p>
             </li>
           </ol>
         </div>
@@ -622,6 +630,6 @@
     </div>
   </footer>
 
-  <script src="site.js?v=1"></script>
+  <script src="site.js?v=2"></script>
 </body>
 </html>

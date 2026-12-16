@@ -6,7 +6,7 @@
   const COPY = {
     "zh-CN": {
       title: "聚策 PodStrat",
-      description: "聚策 PodStrat，开发 Mac 离线语音输入与文件处理工具语记（Yuji），以及美股基本面研究应用 Spontra。",
+      description: "聚策 PodStrat，开发 Mac 离线语音输入与文件处理工具语记（Yuji），以及你的个人投研经理应用 Spontra。",
       skip: "跳到正文",
       "wordmark.label": "聚策 PodStrat 首页",
       "nav.label": "主导航",
@@ -25,14 +25,14 @@
       "yuji.subLang": "en",
       "yuji.desc": "Mac 上的离线语音输入与文件处理工具。在当前应用里直接听写、中英互译与改写，也能在 Finder 中用语音处理文件。",
       "yuji.link": "访问语记官网",
-      "spontra.desc": "面向个人投资者的美股基本面研究 iOS 应用。聚合 SEC 披露、业务地图、估值情景、宏观与持仓分析，配以持续跟进的 AI 研究智能体。",
+      "spontra.desc": "你的个人投研经理 iOS 应用。替你打理风控、仓位控制、基本面、估值、技术面与宏观分析，不用懂专业知识，也不用天天盯消息，像专业基金一样维护自己的账户。",
       "spontra.link": "访问 Spontra 官网",
       "footer.brand": "聚策 PodStrat",
       "footer.github": "公司 GitHub"
     },
     en: {
       title: "PodStrat",
-      description: "PodStrat builds Yuji, an offline voice input and file-processing tool for Mac, and Spontra, a U.S. equity fundamental research app.",
+      description: "PodStrat builds Yuji, an offline voice input and file-processing tool for Mac, and Spontra, your personal investment research manager on iOS.",
       skip: "Skip to main content",
       "wordmark.label": "PodStrat home",
       "nav.label": "Primary",
@@ -51,7 +51,7 @@
       "yuji.subLang": "zh-CN",
       "yuji.desc": "Offline voice input and file processing for Apple Silicon Macs. Dictate, translate, and rewrite in place, or run local file tasks straight from Finder.",
       "yuji.link": "Visit Yuji",
-      "spontra.desc": "U.S. equity fundamental research on iOS for individual investors. Combines SEC filings, business maps, valuation scenarios, macro and portfolio views, and a persistent AI research agent.",
+      "spontra.desc": "Your personal investment research manager on iOS. Handles risk control, position sizing, fundamentals, valuation, technicals, and macro, so you can manage your account like a professional fund without following the news.",
       "spontra.link": "Visit Spontra",
       "footer.brand": "PodStrat",
       "footer.github": "PodStrat on GitHub"

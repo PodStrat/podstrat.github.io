@@ -873,10 +873,35 @@ main:focus {
 }
 
 .spectrum-svg,
-.macro-svg {
+.macro-svg,
+.tech-svg {
   width: 100%;
   height: auto;
   display: block;
+}
+
+.tech-zone-res {
+  fill: color-mix(in oklab, var(--down) 15%, transparent);
+}
+
+.tech-zone-sup {
+  fill: color-mix(in oklab, var(--up) 15%, transparent);
+}
+
+.tech-ma {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: .75;
+}
+
+.tech-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .dist-fill {
@@ -1024,6 +1049,7 @@ main:focus {
 .seg-list {
   display: grid;
   gap: 10px;
+  margin-top: 14px;
 }
 
 .seg-row {
@@ -1532,8 +1558,8 @@ body > footer {
   }
 
   .modes button {
-    min-width: 48px;
-    padding: 0 4px;
+    min-width: 0;
+    padding: 0 3px;
     font-size: 12px;
   }
 }
