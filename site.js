@@ -11,7 +11,6 @@
       "wordmark.label": "聚策 PodStrat 首页",
       "nav.label": "主导航",
       "nav.products": "产品",
-      "nav.about": "关于",
       "nav.github": "GitHub",
       "lang.label": "语言",
       "theme.toDark": "切换到深色主题",
@@ -27,9 +26,7 @@
       "yuji.desc": "Mac 上的离线语音输入与文件处理工具。在当前应用里直接听写、中英互译与改写，也能在 Finder 中用语音处理文件。",
       "yuji.link": "访问语记官网",
       "spontra.desc": "面向个人投资者的美股基本面研究 iOS 应用。聚合 SEC 披露、业务地图、估值情景、宏观与持仓分析，配以持续跟进的 AI 研究智能体。",
-      "spontra.link": "查看项目",
-      "about.heading": "关于聚策",
-      "about.body": "好工具不该让人多做一遍工作。语记把口述直接变成光标处的文字与本机文件结果，Spontra 把 SEC 披露、业务结构、估值假设与持仓脉络放在一起，让每一次研究判断都有据可查。",
+      "spontra.link": "访问 Spontra 官网",
       "footer.brand": "聚策 PodStrat",
       "footer.github": "公司 GitHub"
     },
@@ -40,7 +37,6 @@
       "wordmark.label": "PodStrat home",
       "nav.label": "Primary",
       "nav.products": "Products",
-      "nav.about": "About",
       "nav.github": "GitHub",
       "lang.label": "Language",
       "theme.toDark": "Switch to dark theme",
@@ -56,9 +52,7 @@
       "yuji.desc": "Offline voice input and file processing for Apple Silicon Macs. Dictate, translate, and rewrite in place, or run local file tasks straight from Finder.",
       "yuji.link": "Visit Yuji",
       "spontra.desc": "U.S. equity fundamental research on iOS for individual investors. Combines SEC filings, business maps, valuation scenarios, macro and portfolio views, and a persistent AI research agent.",
-      "spontra.link": "View project",
-      "about.heading": "About PodStrat",
-      "about.body": "Good tools shouldn't make you do the same work twice. Yuji turns speech directly into text at your cursor and local file actions on your Mac. Spontra brings SEC disclosures, business structure, valuation assumptions, and portfolio context into one place so every research judgment stays grounded in evidence.",
+      "spontra.link": "Visit Spontra",
       "footer.brand": "PodStrat",
       "footer.github": "PodStrat on GitHub"
     }
