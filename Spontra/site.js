@@ -499,6 +499,8 @@
       let animFrom = { ...currentShape };
       let rafId = null;
 
+      const rgba = (rgb, a) => `rgba(${rgb}, ${a})`;
+
       const render = (shape) => {
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
@@ -510,44 +512,61 @@
           canvas.width = targetW;
           canvas.height = targetH;
         }
-        ctx.setTransform(dpr, 0, 0, dpr, width / 2, height / 2);
-        ctx.clearRect(-width / 2, -height / 2, width, height);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(dpr, 0, 0, dpr, canvas.width / 2, canvas.height / 2);
 
         const dark = isDarkActive();
         const palettes = dark
           ? [
-              { stroke: "#3b9eff", alpha: 0.20, offset: -0.42 },
-              { stroke: "#79d9cd", alpha: 0.18, offset: 0.14 },
-              { stroke: "#636c70", alpha: 0.26, offset: 0.52 }
+              { mid: "59, 158, 255", edge: "36, 102, 168", alpha: 0.25, offset: -0.45 },
+              { mid: "121, 217, 205", edge: "53, 128, 119", alpha: 0.21, offset: 0.14 },
+              { mid: "112, 122, 128", edge: "72, 80, 84", alpha: 0.28, offset: 0.56 }
             ]
           : [
-              { stroke: "#0066cc", alpha: 0.16, offset: -0.42 },
-              { stroke: "#096b5f", alpha: 0.18, offset: 0.14 },
-              { stroke: "#718079", alpha: 0.22, offset: 0.52 }
+              { mid: "0, 102, 204", edge: "92, 158, 224", alpha: 0.18, offset: -0.45 },
+              { mid: "9, 107, 95", edge: "82, 162, 151", alpha: 0.19, offset: 0.14 },
+              { mid: "113, 128, 121", edge: "156, 168, 162", alpha: 0.22, offset: 0.56 }
             ];
 
         const half = width / 2;
-        const count = width < 640 ? 18 : 28;
+        const count = width < 640 ? 22 : 34;
         const lift = height * shape.lift;
 
-        for (const layer of palettes) {
-          ctx.strokeStyle = layer.stroke;
-          ctx.globalAlpha = layer.alpha;
-          ctx.lineWidth = 1;
-          for (let i = 0; i < count; i++) {
-            const f = i / (count - 1);
-            const z = f * 2 - 1;
-            const y0 = z * lift * shape.spread + layer.offset * lift * 0.25;
-            const c1x = -half * 0.48;
-            const c1y = y0 - lift * (0.45 * shape.skew + z * 0.28);
-            const c2x = half * 0.42;
-            const c2y = y0 + lift * (0.55 * shape.skew - z * 0.22);
-            const endY = y0 + lift * (layer.offset * 0.22 - z * 0.15);
-            ctx.beginPath();
-            ctx.moveTo(-half * 1.06, y0 - lift * 0.12);
-            ctx.bezierCurveTo(c1x, c1y, c2x, c2y, half * 1.06, endY);
-            ctx.stroke();
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.scale(side, 1);
+          const turn = -side;
+          for (const [layerIdx, layer] of palettes.entries()) {
+            const grad = ctx.createLinearGradient(0, 0, half, 0);
+            grad.addColorStop(0, rgba(layer.mid, 0));
+            grad.addColorStop(0.18, rgba(layer.mid, 1));
+            grad.addColorStop(0.84, rgba(layer.edge, 1));
+            grad.addColorStop(1, rgba(layer.edge, 0));
+            ctx.strokeStyle = grad;
+            ctx.globalAlpha = layer.alpha;
+            ctx.lineWidth = layerIdx === 2 ? 0.9 : 1;
+
+            for (let i = 0; i < count; i++) {
+              const f = i / (count - 1);
+              const z = f * 2 - 1;
+              const twist = Math.sin(f * Math.PI + shape.skew * 1.4);
+              const waist = half * (0.28 + layer.offset * 0.05 + z * 0.04);
+              const peak = half * (0.62 + 0.03 * layerIdx + z * 0.09);
+              const y0 = z * 4;
+              const yWaist = lift * (z * 0.14 + layer.offset * 0.20 * turn + shape.skew * 0.10);
+              const crest = lift * turn * (layer.offset * 0.72 + z * shape.spread * 1.45 + twist * 0.22 * shape.skew);
+              const trough = lift * turn * (-layer.offset * 0.62 - z * shape.spread * 1.25 - twist * 0.14);
+              const slope = lift * (0.11 * z + 0.09 * layer.offset * turn);
+              ctx.beginPath();
+              ctx.moveTo(0, y0);
+              ctx.bezierCurveTo(waist * 0.58, -slope * 1.6, waist - half * 0.08, yWaist - slope, waist, yWaist);
+              ctx.bezierCurveTo(waist + half * 0.09, yWaist + slope, peak - half * 0.12, crest, peak, crest);
+              ctx.bezierCurveTo(peak + half * 0.18, crest, half * 0.90, trough, half * 1.08, trough);
+              ctx.stroke();
+            }
           }
+          ctx.restore();
         }
       };
 
