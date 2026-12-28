@@ -16,6 +16,8 @@
   const phone = $('.phone');
   const rig = $('.rig');
   const display = $('.display');
+  // Keep the brand visible while the native screen downloads on a cold visit.
+  $('.island', display).before(heroScreen);
   const chapters = all('.chapters a');
   const links = ['#top', ...chapters.map(link => link.hash), '#setup'];
   const panels = all('.panel');
@@ -264,7 +266,7 @@
   async function swapScreen(name, animate = true) {
     const src = screenSrc(name);
     const old = $('.screen', display);
-    if (old.src === new URL(src, document.baseURI).href) return;
+    if (old.src === new URL(src, document.baseURI).href && (!old.complete || old.naturalWidth)) return;
     const img = await loadShot(src);
     if (!img || src !== screenSrc(selected) || old !== $('.screen', display)) return;
     img.alt = screenTitle(name);
@@ -281,7 +283,7 @@
       // Keep the outgoing view under the transition, not a blank screen.
       old.className = 'outgoing';
       old.alt = '';
-      display.prepend(old);
+      img.before(old);
       img.animate(transition, {duration: slide ? 460 : 230, easing: 'cubic-bezier(.2,.7,.1,1)'})
         .finished.then(() => { if (old.className === 'outgoing') old.remove(); }, () => {});
     }

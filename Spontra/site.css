@@ -72,8 +72,10 @@ img { display: block; }
 }
 .masthead > * { pointer-events: auto; }
 .identity { gap: 11px; font-size: 21px; font-weight: 660; letter-spacing: -.05em; }
-.identity img { border-radius: 24%; width: 38px; height: auto; }
-[data-theme="dark"] .identity img { box-shadow: 0 0 0 1px #ffffff38; }
+.app-icon { stroke: none; border-radius: 24%; height: auto; aspect-ratio: 1; }
+.identity .app-icon { width: 38px; }
+.launch { position: absolute; width: 23%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+[data-theme="dark"] .identity .app-icon { box-shadow: 0 0 0 1px #ffffff38; }
 .chapters { position: absolute; left: 50%; transform: translateX(-50%); gap: clamp(20px, 3.2vw, 56px); white-space: nowrap; }
 .chapters a { position: relative; height: 44px; font-size: 14px; letter-spacing: -.01em; font-weight: 540; color: var(--muted); transition: color .2s; }
 .chapters a::after {
@@ -140,7 +142,7 @@ html.static .next, html.static #tour, html.static .tools button { display: none;
   aspect-ratio: 430 / 902;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) translateX(calc(var(--extent) * .19));
+  transform: translate(-50%, -50%) translate(calc(var(--extent) * .19), 1.2svh) scale(.935);
   container-type: inline-size;
 
   pointer-events: none;
@@ -399,7 +401,7 @@ body.playing .play, body:not(.playing) .pause { display: none; }
     --dock: calc(env(safe-area-inset-bottom) + clamp(63px, 9svh, 86px));
   }
   .masthead { position: fixed; }
-  .identity img { width: clamp(30px, 4.4svh, 42px); }
+  .identity .app-icon { width: clamp(30px, 4.4svh, 42px); }
   .identity { font-size: 18px; gap: 8px; }
   [data-demo] .identity span { display: none; }
   [data-demo] .masthead .demo { display: block; }
@@ -426,7 +428,8 @@ body.playing .play, body:not(.playing) .pause { display: none; }
   .invite.primary { height: clamp(40px, 5.2svh, 53px); padding: 0 19px; }
   #tour { min-height: 41px; font-size: 14px; }
   #tour svg { width: 20px; height: 20px; padding: 3px 2px 3px 4px; }
-  .rig { top: 50%; width: calc(var(--device) * 1.144); transform: translate(-50%, -50%) translateY(9.5svh); }
+  .rig { top: 50%; width: calc(var(--device) * 1.144); transform: translate(-50%, -50%) translateY(9.4svh) scale(.86); }
+  .boot .phone { transform: perspective(calc(var(--device) * 5.4)) rotateZ(5deg) rotateY(19deg) rotateX(5deg); }
   .panel.feature {
     max-width: 450px;
     bottom: calc(var(--dock) + clamp(12px, 2.7svh, 28px));
@@ -468,7 +471,7 @@ body.playing .play, body:not(.playing) .pause { display: none; }
 }
 @media (max-height: 620px) and (orientation: landscape) {
   :root { --bar: 50px; --device: min(34svh, (100svh - 109px) * .454); --gutter: max(4vw, env(safe-area-inset-left)); }
-  .identity img { width: 29px; }
+  .identity .app-icon { width: 29px; }
   .identity span, .tools .mini, .next { display: none; }
   .chapters { gap: 3vw; }
   .chapters a { font-size: 12px; }

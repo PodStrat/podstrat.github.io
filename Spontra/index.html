@@ -37,22 +37,26 @@
       ((navigator.languages || [navigator.language]).some(l => language(l) === 'zh-CN') ? 'zh-CN' : 'en');
     setTheme(storage.get('color-scheme'));
     root.className = 'boot';
-    const cover = document.createElement('link');
-    cover.rel = 'preload';
-    cover.as = 'image';
-    cover.href = 'media/amzn-' + root.dataset.theme + '.webp';
-    document.head.append(cover);
+    const heroScreen = new Image(1206, 2622);
+    heroScreen.className = 'screen';
+    heroScreen.alt = 'Spontra · AMZN';
+    heroScreen.fetchPriority = 'high';
+    heroScreen.src = 'media/amzn-' + root.dataset.theme + '.webp';
     document.addEventListener('DOMContentLoaded', () => root.classList.replace('boot', 'static'));
   </script>
-  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="site.css?v=5">
   <script defer src="vendor/lenis-1.3.32.min.js"></script>
-  <script defer src="device.js?v=4"></script>
-  <script defer src="contours.js?v=4"></script>
-  <script defer src="series.js?v=4"></script>
-  <script defer src="site.js?v=4"></script>
+  <script defer src="device.js?v=5"></script>
+  <script defer src="contours.js?v=5"></script>
+  <script defer src="series.js?v=5"></script>
+  <script defer src="site.js?v=5"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="app-mark" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#000000"/>
+      <path fill="#FFFFFF" transform="translate(512 512) scale(0.9) translate(-512 -512)" d="M 275.7 189.1 L 752.3 150.9 Q 838 144 846.8 229.6 L 899.2 740.4 Q 908 826 822.2 832.3 L 436 860.5 L 616 428 L 838 490 L 696 350 L 380 278 L 220 366 L 380 352 L 512 402 L 242 874.6 L 199.8 877.7 Q 114 884 123.4 798.5 L 180.6 281.5 Q 190 196 275.7 189.1 Z"/>
+    </symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.9a1 1 0 0 1 1.53-.85l11.34 7.1a1 1 0 0 1 0 1.7l-11.34 7.1A1 1 0 0 1 6 19.1Z" fill="currentColor"/></symbol>
@@ -77,7 +81,7 @@
     <div class="brand">
       <h1>
         <a class="identity" href="#top" aria-label="Spontra">
-          <img src="../assets/spontra.svg" width="40" height="40" alt="">
+          <svg class="app-icon" aria-hidden="true"><use href="#app-mark"/></svg>
           <span>Spontra</span>
         </a>
       </h1>
@@ -118,14 +122,7 @@
           <canvas class="housing" aria-hidden="true"></canvas>
           <span class="glass">
             <span class="display">
-              <script>
-                const heroScreen = new Image(1206, 2622);
-                heroScreen.className = 'screen';
-                heroScreen.alt = 'Spontra · AMZN';
-                heroScreen.fetchPriority = 'high';
-                heroScreen.src = cover.href;
-                document.currentScript.before(heroScreen);
-              </script>
+              <svg class="app-icon launch" aria-hidden="true"><use href="#app-mark"/></svg>
               <noscript><img class="screen" src="media/amzn-light.webp" alt="Spontra · AMZN 技术面"></noscript>
               <span class="island"></span><span class="tap" aria-hidden="true"></span>
             </span>
