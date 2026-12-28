@@ -1,635 +1,242 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" class="static">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta id="theme-color-meta" name="theme-color" content="#f5f7f5">
-  <script>
-  try {
-    var s = localStorage.getItem("color-scheme");
-    if (s === "light" || s === "dark") {
-      document.querySelector('meta[name="color-scheme"]').content = s;
-    }
-    var dark = s === "dark" || (s !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.getElementById("theme-color-meta").content = dark ? "#0a0c0d" : "#f5f7f5";
-    var q = new URLSearchParams(location.search).get("lang");
-    var norm = function (v) {
-      if (!v) return null;
-      var l = v.trim().toLowerCase();
-      if (l === "zh" || l.indexOf("zh-") === 0) return "zh-CN";
-      if (l === "en" || l.indexOf("en-") === 0) return "en";
-      return null;
-    };
-    var lang = norm(q);
-    if (lang) {
-      localStorage.setItem("podstrat-lang", lang);
-    } else {
-      lang = norm(localStorage.getItem("podstrat-lang"));
-    }
-    if (!lang) {
-      var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
-      lang = Array.prototype.some.call(list, function (x) { return /^zh\b/i.test(x || ""); }) ? "zh-CN" : "en";
-    }
-    document.documentElement.lang = lang;
-  } catch (e) {}
-  </script>
-  <title>Spontra | 你的个人投研经理</title>
-  <meta name="description" content="Spontra 是你的个人投研经理。替你完成风控、仓位控制、基本面、估值、技术面与宏观分析，不用懂专业知识，也不用天天盯消息，就能像专业基金一样维护自己的账户。">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Spontra | 个人投研经理</title>
+  <meta name="description" content="在 iPhone 上使用 Spontra 查看个股走势、持仓风险、公司估值、研究报告和宏观数据。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Spontra">
+  <meta property="og:url" content="https://podstrat.github.io/Spontra/">
+  <meta property="og:image" content="https://podstrat.github.io/Spontra/media/spontra.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Spontra iOS · AMZN 技术面">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://podstrat.github.io/Spontra/">
   <link rel="icon" href="../assets/spontra.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css?v=3">
+  <link rel="preload" href="vendor/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    const root = document.documentElement;
+    const scheme = matchMedia('(prefers-color-scheme: dark)');
+    const storage = {
+      get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+      set(key, value) { try { localStorage.setItem(key, value); } catch { /* Private browsing. */ } }
+    };
+    function setTheme(value) {
+      const dark = value === 'dark' || (value !== 'light' && scheme.matches);
+      root.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0a0e0e' : '#f5f7f6';
+    }
+    const language = value => /^zh\b/i.test(value) ? 'zh-CN' : /^en\b/i.test(value) ? 'en' : null;
+    const requested = language(new URLSearchParams(location.search).get('lang'));
+    if (requested) storage.set('podstrat-lang', requested);
+    root.lang = requested || language(storage.get('podstrat-lang')) ||
+      ((navigator.languages || [navigator.language]).some(l => language(l) === 'zh-CN') ? 'zh-CN' : 'en');
+    setTheme(storage.get('color-scheme'));
+    root.className = 'boot';
+    const cover = document.createElement('link');
+    cover.rel = 'preload';
+    cover.as = 'image';
+    cover.href = 'media/amzn-' + root.dataset.theme + '.webp';
+    document.head.append(cover);
+    document.addEventListener('DOMContentLoaded', () => root.classList.replace('boot', 'static'));
+  </script>
+  <link rel="stylesheet" href="site.css?v=4">
+  <script defer src="vendor/lenis-1.3.32.min.js"></script>
+  <script defer src="device.js?v=4"></script>
+  <script defer src="contours.js?v=4"></script>
+  <script defer src="series.js?v=4"></script>
+  <script defer src="site.js?v=4"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol viewBox="0 0 24 24" id="i-upRight">
-      <path d="M5 19 19 5M6 5h13v13"/>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.9a1 1 0 0 1 1.53-.85l11.34 7.1a1 1 0 0 1 0 1.7l-11.34 7.1A1 1 0 0 1 6 19.1Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4 12H2m20 0h-2M5 5l1.4 1.4M19 5l-1.4 1.4M5 19l1.4-1.4M19 19l-1.4-1.4"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24">
+      <path d="M5 8v3m0 6.5V21M12 2v3m0 9v3M19 6v3m0 6.5V19"/>
+      <rect x="3" y="11" width="4" height="6.5" rx="1.1"/><rect x="10" y="5" width="4" height="9" rx="1.1"/><rect x="17" y="9" width="4" height="6.5" rx="1.1"/>
     </symbol>
-    <symbol viewBox="0 0 24 24" id="i-download">
-      <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-check">
-      <path d="m4 12 5 5L20 6"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-valuation">
-      <path d="M4.88 18.45A8.4 8.4 0 1 1 19.12 18.45"/>
-      <path d="M12 14.6 15.5 11.1"/>
-      <circle cx="12" cy="14.6" r="1.5" fill="currentColor" stroke="none"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-business">
-      <path d="M7.4 20V5.4A1.4 1.4 0 0 1 8.8 4h4.6a1.4 1.4 0 0 1 1.4 1.4V20"/>
-      <path d="M7.4 12.2H5A1.4 1.4 0 0 0 3.6 13.6V20"/>
-      <path d="M14.8 8.6H19a1.4 1.4 0 0 1 1.4 1.4V20"/>
-      <path d="M3.6 20h16.8M10.2 8.1H12m-1.8 3.7H12m-1.8 3.7H12"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-technicals">
-      <path d="M3 16.5 8.5 11l4 3.5L20.5 6.5"/>
-      <path d="M16 6.5h4.5V11"/>
-      <path d="M3 19.5h18"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-macro">
-      <path d="M3 18h18M4.5 14.5l4.2-4.4 4.1 2.7 6.2-6.8"/>
-      <path d="M15.5 6H19v3.5"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-agent">
-      <path d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1Z"/>
-    </symbol>
-    <symbol viewBox="0 0 24 24" id="i-arrowUp">
-      <path d="M12 19V5m-6 6 6-6 6 6"/>
-    </symbol>
+    <symbol id="pie" viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z"/></symbol>
+    <symbol id="dial" viewBox="0 0 24 24"><path d="M4.9 18.5a8.4 8.4 0 1 1 14.2 0M12 14.6l3.5-3.5"/><circle cx="12" cy="14.6" r="1.65" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="building" viewBox="0 0 24 24"><path d="M7.4 20V5.4A1.4 1.4 0 0 1 8.8 4h4.6a1.4 1.4 0 0 1 1.4 1.4V20M7.4 12.2H5A1.4 1.4 0 0 0 3.6 13.6V20M14.8 8.6H19a1.4 1.4 0 0 1 1.4 1.4v10M3.6 20h16.8M10.2 8.1H12M10.2 11.8H12M10.2 15.5H12"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h.5M3 12h.5M3 18h.5"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H5V3h1Zm8 0v5h5m-10 5h6m-6 4h4"/></symbol>
+    <symbol id="ask" viewBox="0 0 24 24"><path d="M11 4C10 10 9 11 3 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-8Zm8-2v5m-2.5-2.5h5"/></symbol>
   </svg>
-
-  <a class="skip-link visually-hidden" href="#features" data-i18n="skip">跳到功能演示</a>
-
-  <div class="mast">
-    <header class="wrap topbar">
-      <a class="brand" href="#top" aria-label="Spontra，回到顶部">
-        <img src="../assets/spontra.svg" width="34" height="34" alt="">
-        <strong>Spontra</strong>
-      </a>
-      <nav aria-label="主导航">
-        <a href="#features" data-i18n="nav.features">功能演示</a>
-        <a href="#setup" data-i18n="nav.setup">获取应用</a>
-        <a class="nav-github" href="https://github.com/Paikchu/SpontraApp">
-          <span data-i18n="nav.github">GitHub</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-upRight"/></svg>
+  <header class="masthead">
+    <div class="brand">
+      <h1>
+        <a class="identity" href="#top" aria-label="Spontra">
+          <img src="../assets/spontra.svg" width="40" height="40" alt="">
+          <span>Spontra</span>
         </a>
-      </nav>
-      <div class="topbar-actions">
-        <div class="lang-switch" role="group" aria-label="语言">
-          <button type="button" data-set-lang="zh-CN" lang="zh-CN" aria-pressed="true">中文</button>
-          <button type="button" data-set-lang="en" lang="en" aria-pressed="false">EN</button>
+      </h1>
+      <small class="demo">DEMO</small>
+    </div>
+    <nav class="chapters" aria-label="功能" data-label-en="Features">
+      <a href="#technicals"><svg><use href="#chart"/></svg><span data-en="Charts">技术面</span></a>
+      <a href="#risk"><svg><use href="#pie"/></svg><span data-en="Portfolio">持仓</span></a>
+      <a href="#valuation"><svg><use href="#dial"/></svg><span data-en="Valuation">估值</span></a>
+      <a href="#fundamentals"><svg><use href="#building"/></svg><span data-en="Research">研究</span></a>
+      <a href="#macro"><svg><use href="#globe"/></svg><span data-en="Macro">宏观</span></a>
+    </nav>
+    <div class="tools">
+      <button id="language" type="button" aria-label="EN · English">EN</button>
+      <button id="theme" type="button" aria-label="深色模式">
+        <svg class="if-light"><use href="#moon"/></svg><svg class="if-dark"><use href="#sun"/></svg>
+      </button>
+      <a class="invite mini" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">TestFlight<svg><use href="#external"/></svg></a>
+    </div>
+  </header>
+
+  <main id="story">
+    <div id="stage">
+      <div class="backdrop" aria-hidden="true"><canvas></canvas></div>
+      <section class="hero panel" aria-labelledby="wordmark">
+        <div id="wordmark">Spontra</div>
+        <div class="actions">
+          <a class="invite primary" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">
+            <span data-en="Join TestFlight">申请 TestFlight</span><svg><use href="#external"/></svg>
+          </a>
+          <button id="tour" type="button"><svg><use href="#play"/></svg><span data-en="Play demo">播放演示</span></button>
         </div>
-        <button type="button" class="theme-toggle" id="theme-toggle">
-          <span class="theme-option if-light">
-            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
-            </svg>
-            <span class="visually-hidden" data-i18n="theme.toDark">切换到深色主题</span>
-          </span>
-          <span class="theme-option if-dark">
-            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
-            </svg>
-            <span class="visually-hidden" data-i18n="theme.toLight">切换到浅色主题</span>
+      </section>
+
+      <div class="rig">
+        <div class="shadow"></div>
+        <button class="phone" type="button" aria-label="放大查看界面" data-label-en="Enlarge screen" aria-haspopup="dialog">
+          <canvas class="housing" aria-hidden="true"></canvas>
+          <span class="glass">
+            <span class="display">
+              <script>
+                const heroScreen = new Image(1206, 2622);
+                heroScreen.className = 'screen';
+                heroScreen.alt = 'Spontra · AMZN';
+                heroScreen.fetchPriority = 'high';
+                heroScreen.src = cover.href;
+                document.currentScript.before(heroScreen);
+              </script>
+              <noscript><img class="screen" src="media/amzn-light.webp" alt="Spontra · AMZN 技术面"></noscript>
+              <span class="island"></span><span class="tap" aria-hidden="true"></span>
+            </span>
           </span>
         </button>
-        <a class="cta-pill" href="#setup">
-          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-          <span data-i18n="nav.cta">获取 iOS 版</span>
-        </a>
-      </div>
-    </header>
-
-    <section class="hero" aria-labelledby="headline">
-      <div class="hero-copy wrap">
-        <h1 id="headline"><span data-i18n="hero.h1a">不懂金融，不盯消息，</span><br><span class="accent-phrase" data-i18n="hero.h1b">像专业基金一样管账户。</span></h1>
-        <p class="hero-lead" data-i18n="hero.lead">Spontra 是你的个人投研经理。替你做好风控、仓位控制、基本面、估值、技术面与宏观分析，复杂工作交给我们，你只需看懂结论。</p>
       </div>
 
-      <div class="research-show" role="group" aria-label="选择个人投研经理能力演示">
-        <div class="research-stage">
-          <canvas class="curves" aria-hidden="true"></canvas>
-          <div class="focus-stage">
-            <div class="focus-card" data-mode="risk">
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.risk.title">个人投研经理 · 风控与仓位</b>
-                  <span data-i18n="hero.risk.sub">无需盯盘 · 主动守护账户</span>
-                </div>
-                <span class="up" data-i18n="hero.risk.status">风控已达标</span>
-              </div>
-              <div class="focus-grid num">
-                <div><small data-i18n="hero.risk.m1">单只占比</small><b>23.4%</b></div>
-                <div><small data-i18n="hero.risk.m2">现金安全垫</small><b>18.0%</b></div>
-                <div><small data-i18n="hero.risk.m3">安全红线</small><b>25.0%</b></div>
-              </div>
-              <p class="focus-foot" data-i18n="hero.risk.foot">建议将偏重持仓小幅减仓 5%，降低波动同时留足现金缓冲。</p>
-            </div>
-
-            <div class="focus-card" data-mode="fundamentals" hidden>
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.fun.title">基本面体检 · Alphabet</b>
-                  <span data-i18n="hero.fun.sub">最新季度财报已读完并核实</span>
-                </div>
-                <span class="up" data-i18n="hero.fun.status">健康向好</span>
-              </div>
-              <div class="focus-signal">
-                <span class="signal-mark up" aria-hidden="true"><svg class="icon"><use href="#i-arrowUp"/></svg></span>
-                <p data-i18n="hero.fun.text">云业务增长 31% 且利润率继续提升，核心搜索业务保持稳健，没有新增财务隐患。</p>
-              </div>
-              <p class="focus-foot" data-i18n="hero.fun.foot">已替你读完几百页公告并核对原文，只保留真正影响持股的结论。</p>
-            </div>
-
-            <div class="focus-card" data-mode="valuation" hidden>
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.val.title">估值判断 · Alphabet</b>
-                  <span data-i18n="hero.val.sub">不用懂公式，一眼看贵还是便宜</span>
-                </div>
-                <strong class="num">$138.40</strong>
-              </div>
-              <div class="spectrum">
-                <div class="spectrum-track">
-                  <span class="spectrum-range"></span>
-                  <span class="spectrum-pin" style="--pos: 30.7%"></span>
-                </div>
-                <div class="spectrum-labels num">
-                  <span><small data-i18n="hero.val.bearLabel">保守</small> $112</span>
-                  <span><small data-i18n="hero.val.baseLabel">正常</small> $156</span>
-                  <span><small data-i18n="hero.val.bullLabel">乐观</small> $198</span>
-                </div>
-              </div>
-              <p class="focus-foot up num" data-i18n="hero.val.foot">当前价格处于合理偏低区间，较正常价值仍有 +12.7% 安全边际。</p>
-            </div>
-
-            <div class="focus-card" data-mode="technicals" hidden>
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.tech.title">技术面节奏 · Alphabet</b>
-                  <span data-i18n="hero.tech.sub">不用学 K 线，看清趋势与支撑</span>
-                </div>
-                <span class="up" data-i18n="hero.tech.status">震荡上行</span>
-              </div>
-              <div class="focus-grid num">
-                <div><small data-i18n="hero.tech.m1">下方支撑</small><b>$132.5</b></div>
-                <div><small data-i18n="hero.tech.m2">上方压力</small><b>$150.0</b></div>
-                <div><small data-i18n="hero.tech.m3">操作节奏</small><b data-i18n="hero.tech.v3">可分批</b></div>
-              </div>
-              <p class="focus-foot" data-i18n="hero.tech.foot">中期趋势健康且未短期过热，无需追高，回踩支撑区更从容。</p>
-            </div>
-
-            <div class="focus-card" data-mode="macro" hidden>
-              <div class="focus-head">
-                <div class="focus-title">
-                  <b data-i18n="hero.mac.title">宏观大环境</b>
-                  <span data-i18n="hero.mac.sub">不用刷新闻，环境变化主动告知</span>
-                </div>
-                <span class="up" data-i18n="hero.mac.regime">偏宽松</span>
-              </div>
-              <div class="focus-grid num">
-                <div><small data-i18n="hero.mac.m1">利率曲线</small><b data-i18n="hero.mac.v1">转正</b></div>
-                <div><small data-i18n="hero.mac.m2">资金压力</small><b data-i18n="hero.mac.v2">缓和</b></div>
-                <div><small data-i18n="hero.mac.m3">避险情绪</small><b data-i18n="hero.mac.v3">平稳</b></div>
-              </div>
-              <p class="focus-foot" data-i18n="hero.mac.foot">当前资金环境对成长股友好；若气候转紧会提前提醒你调整防御仓位。</p>
-            </div>
-          </div>
+      <section id="view-technicals" class="panel feature" aria-labelledby="charts-title">
+        <span class="anchor" aria-hidden="true" id="technicals"></span>
+        <h2 id="charts-title"><svg><use href="#chart"/></svg><span data-en="Price chart">技术面</span></h2>
+        <div class="quote"><span>AMZN</span><time datetime="2026-12-24">2026.12.24</time></div>
+        <div class="metric"><strong>$274.21</strong><span>+0.35%</span></div>
+        <div class="plot" role="slider" aria-label="历史收盘价" data-label-en="Closing price" tabindex="0"></div>
+        <div class="switch" role="group" aria-label="时间范围" data-label-en="Time range">
+          <button type="button" data-view="amzn1" data-en="1M">1 个月</button>
+          <button type="button" data-view="amzn3" data-en="3M">3 个月</button>
+          <button type="button" data-view="amzn6" data-en="6M">6 个月</button>
+          <button type="button" data-view="amzn" data-en="1Y" aria-pressed="true">1 年</button>
         </div>
+      </section>
 
-        <div class="hero-controls">
-          <div class="modes" role="group" aria-label="选择核心模块">
-            <button type="button" data-mode="risk" aria-pressed="true" data-i18n="modes.risk">风控仓位</button>
-            <button type="button" data-mode="fundamentals" aria-pressed="false" data-i18n="modes.fundamentals">基本面</button>
-            <button type="button" data-mode="valuation" aria-pressed="false" data-i18n="modes.valuation">估值</button>
-            <button type="button" data-mode="technicals" aria-pressed="false" data-i18n="modes.technicals">技术面</button>
-            <button type="button" data-mode="macro" aria-pressed="false" data-i18n="modes.macro">宏观</button>
-          </div>
+      <section id="view-risk" class="panel feature opposite" aria-labelledby="risk-title">
+        <span class="anchor" aria-hidden="true" id="risk"></span>
+        <h2 id="risk-title"><svg><use href="#pie"/></svg><span data-en="Portfolio">持仓穿透</span><small>DEMO</small></h2>
+        <div class="allocation">
+          <div class="metric"><strong>$200,340</strong><span>USD</span></div>
+          <div class="spectrum" aria-hidden="true"></div>
+          <dl>
+            <div><dt>ETF</dt><dd>43%</dd></div>
+            <div><dt data-en="Stocks">个股</dt><dd>30%</dd></div>
+            <div><dt data-en="Cash">现金</dt><dd>22%</dd></div>
+            <div><dt data-en="Options">期权</dt><dd>6.8%</dd></div>
+          </dl>
         </div>
-      </div>
-    </section>
-  </div>
-
-  <main id="features" tabindex="-1">
-    <section id="risk" class="chapter" aria-labelledby="title-risk">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-agent"/></svg>
-            <strong data-i18n="ch1.cat">风控与仓位控制</strong>
-            <span lang="en">Risk &amp; Sizing</span>
-          </div>
-          <h2 id="title-risk"><span data-i18n="ch1.h2a">先守住风险底线，</span><br><span data-i18n="ch1.h2b">再决定买多少。</span></h2>
-          <p data-i18n="ch1.desc">像基金风控官一样实时盯着单票占比、期权敞口与现金缓冲。调整前先用大白话问一句，就能提前看清结果。</p>
-          <div class="segmented-control sim-switch" role="group" aria-label="选择调仓推演比例">
-            <button type="button" data-sim="trim5" aria-pressed="true" data-i18n="ch1.sim5">减仓 5%</button>
-            <button type="button" data-sim="trim10" aria-pressed="false" data-i18n="ch1.sim10">减仓 10%</button>
-            <button type="button" data-sim="hold" aria-pressed="false" data-i18n="ch1.sim0">保持不动</button>
-          </div>
+        <div class="switch" role="group" aria-label="资产类别" data-label-en="Asset class">
+          <button type="button" data-view="portfolio" aria-pressed="true" data-en="All">全部</button>
+          <button type="button" data-view="etf">ETF</button>
+          <button type="button" data-view="stocks" data-en="Stocks">个股</button>
+          <button type="button" data-view="options" data-en="Options">期权</button>
         </div>
+      </section>
 
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="风控与仓位推演演示">
-          <div class="scene scene-agent">
-            <div class="ios-sheet">
-              <div class="stage-block step-a briefing-bar">
-                <strong data-i18n="ch1.briefTitle">投研经理主动提醒</strong>
-                <span data-i18n="ch1.briefBody">NVDA 含期权敞口升至 28.4%，超出你设定的 25% 单票安全上限。</span>
-              </div>
-
-              <div class="stage-block step-b chat-bubble">
-                <span data-i18n="ch1.promptLabel">用大白话问一句</span>
-                <p id="sim-prompt" data-i18n="ch1.prompt5">“如果把 NVDA 减仓 5%，账户风险和现金缓冲会变成多少？”</p>
-              </div>
-
-              <div class="stage-block step-c">
-                <div class="sheet-top compact">
-                  <strong class="sheet-ticker" data-i18n="ch1.simCardTitle">调整前仓位推演</strong>
-                  <span id="sim-status" class="up" data-i18n="ch1.status5">已回到安全仓位</span>
-                </div>
-                <div class="focus-grid num">
-                  <div><small data-i18n="ch1.m1">单只占比</small><b id="sim-weight">23.4%</b></div>
-                  <div><small data-i18n="ch1.m2">现金安全垫</small><b id="sim-cash">18.0%</b></div>
-                  <div><small data-i18n="ch1.m3">安全上限</small><b>25.0%</b></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch1.s0">主动提醒</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch1.s1">试算仓位</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch1.s2">守住红线</span></button>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="fundamentals" class="chapter" aria-labelledby="title-fundamentals">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-business"/></svg>
-            <strong data-i18n="ch2.cat">基本面获取</strong>
-            <span lang="en">Fundamentals</span>
-          </div>
-          <h2 id="title-fundamentals"><span data-i18n="ch2.h2a">几百页财报和公告，</span><br><span data-i18n="ch2.h2b">提炼成几句大白话。</span></h2>
-          <p data-i18n="ch2.desc">不用自己蹲财报、翻英文公告，也不必担心被碎片消息带偏。每份公司变化都拆清业务结构，并经双重核对留存出处。</p>
+      <section id="view-valuation" class="panel feature" aria-labelledby="valuation-title">
+        <span class="anchor" aria-hidden="true" id="valuation"></span>
+        <h2 id="valuation-title"><svg><use href="#dial"/></svg><span data-en="Valuation">公司估值</span><small>DEMO</small></h2>
+        <div class="estimates">
+          <div class="quote"><span data-en="Value per share">每股估值</span><time datetime="2026-12-24">2026.12.24</time></div>
+          <div class="metric"><strong>$24.12</strong><span>+28.7%</span></div>
+          <div class="scale" aria-hidden="true"><i></i><i></i><i></i><b></b><span>$18.74</span></div>
         </div>
-
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="基本面拆解与来源核对演示">
-          <div class="scene scene-fundamentals">
-            <div class="ios-sheet">
-              <div class="sheet-top">
-                <div>
-                  <strong class="sheet-ticker" data-i18n="ch2.title">Alphabet · 季度基本面体检</strong>
-                  <span class="sheet-sub" data-i18n="ch2.sub">最新季报已读完并完成拆解</span>
-                </div>
-                <strong class="num">$88.3B</strong>
-              </div>
-
-              <div class="stage-block step-a signal-row">
-                <span class="signal-mark up" aria-hidden="true"><svg class="icon"><use href="#i-arrowUp"/></svg></span>
-                <div>
-                  <b data-i18n="ch2.sigTitle">盈利能力继续增强，没有新增风险</b>
-                  <p data-i18n="ch2.sigBody">云业务增长 31% 带动整体利润抬升，搜索主业现金流稳健。</p>
-                </div>
-              </div>
-
-              <div class="stage-block step-b">
-                <div class="prop-bar" aria-hidden="true">
-                  <span style="flex: 38; background: var(--accent);"></span>
-                  <span style="flex: 49; background: var(--up);"></span>
-                  <span style="flex: 13; background: var(--muted);"></span>
-                </div>
-                <div class="seg-list num">
-                  <div class="seg-row">
-                    <div>
-                      <b>Google Cloud</b>
-                      <span data-i18n="ch2.seg1">利润率继续提升，企业 AI 需求加速落地</span>
-                    </div>
-                    <strong class="up">38% · +31%</strong>
-                  </div>
-                  <div class="seg-row">
-                    <div>
-                      <b data-i18n="ch2.seg2Title">核心搜索业务</b>
-                      <span data-i18n="ch2.seg2">稳定贡献现金流，基本盘保持扎实</span>
-                    </div>
-                    <strong>49% · +13%</strong>
-                  </div>
-                  <div class="seg-row">
-                    <div>
-                      <b data-i18n="ch2.seg3Title">YouTube 与其他</b>
-                      <span data-i18n="ch2.seg3">订阅与品牌广告保持平稳增长</span>
-                    </div>
-                    <strong>13% · +11%</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div class="stage-block step-c verify-row">
-                <svg class="icon up" aria-hidden="true"><use href="#i-check"/></svg>
-                <span data-i18n="ch2.verify">已双重核对原始财报 · 每一条结论均可回查原文段落，不凭空编造</span>
-              </div>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch2.s0">看懂变化</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch2.s1">拆清业务</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch2.s2">核对出处</span></button>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="valuation" class="chapter" aria-labelledby="title-valuation">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-valuation"/></svg>
-            <strong data-i18n="ch3.cat">估值判断</strong>
-            <span lang="en">Valuation</span>
-          </div>
-          <h2 id="title-valuation"><span data-i18n="ch3.h2a">不用懂估值公式，</span><br><span data-i18n="ch3.h2b">也能看清贵还是便宜。</span></h2>
-          <p data-i18n="ch3.desc">把复杂的财务模型变成直观的价格标尺：保守值多少、正常值多少、乐观值多少，当前买安全边际够不够，一眼看清。</p>
-          <div class="segmented-control scenario-switch" role="group" aria-label="选择估值情景">
-            <button type="button" data-scenario="bear" aria-pressed="false" data-i18n="ch3.bear">保守看</button>
-            <button type="button" data-scenario="base" aria-pressed="true" data-i18n="ch3.base">正常看</button>
-            <button type="button" data-scenario="bull" aria-pressed="false" data-i18n="ch3.bull">乐观</button>
-          </div>
+        <div class="switch" role="group" aria-label="估值情景" data-label-en="Scenario">
+          <button type="button" data-view="bear" data-en="Bear">保守</button>
+          <button type="button" data-view="valuation" aria-pressed="true" data-en="Base">基准</button>
+          <button type="button" data-view="bull" data-en="Bull">乐观</button>
         </div>
+      </section>
 
-        <figure class="demo" data-step="2" data-durations="1500,1500,1600" aria-label="估值标尺与安全边际演示">
-          <div class="scene scene-valuation">
-            <div class="ios-sheet">
-              <div class="sheet-top">
-                <div>
-                  <strong class="sheet-ticker">GOOGL</strong>
-                  <span class="sheet-sub" data-i18n="ch3.sheetSub">合理价值区间与当前定价对比</span>
-                </div>
-                <div class="sheet-price num">
-                  <strong id="val-fair-price">$156.00</strong>
-                  <span id="val-upside" class="up" data-i18n="ch3.upsideBase">正常 +12.7%</span>
-                </div>
-              </div>
-
-              <div class="stage-block step-a">
-                <svg class="spectrum-svg" viewBox="0 0 420 110" role="img" aria-label="估值区间分布与现价定位">
-                  <path class="dist-fill" d="M20 90 C85 90, 125 22, 210 22 C295 22, 335 90, 400 90 Z"/>
-                  <path class="dist-line" d="M20 90 C85 90, 125 22, 210 22 C295 22, 335 90, 400 90"/>
-                  <line class="dist-axis" x1="20" y1="90" x2="400" y2="90"/>
-                  <line class="dist-market" x1="158" y1="26" x2="158" y2="90"/>
-                  <circle class="dist-market-dot" cx="158" cy="40" r="4"/>
-                  <line id="val-case-line" class="dist-case" x1="210" y1="22" x2="210" y2="90"/>
-                  <circle id="val-case-dot" class="dist-case-dot" cx="210" cy="22" r="5"/>
-                </svg>
-                <div class="axis-meta num">
-                  <span id="val-market-note" data-i18n="ch3.marketNote">现价 $138.40</span>
-                  <span id="val-case-note" data-i18n="ch3.caseBaseNote">正常目标 $156.00</span>
-                </div>
-              </div>
-
-              <div class="stage-block step-b">
-                <div class="metric-row num">
-                  <span data-i18n="ch3.m1">未来三年年均增长</span>
-                  <strong id="val-cagr">13.0%</strong>
-                </div>
-                <div class="metric-row num">
-                  <span data-i18n="ch3.m2">长期盈利水平</span>
-                  <strong id="val-margin">32.0%</strong>
-                </div>
-                <div class="metric-row num">
-                  <span data-i18n="ch3.m3">对应估值倍数</span>
-                  <strong id="val-multiple">21.0x</strong>
-                </div>
-              </div>
-
-              <div class="stage-block step-c gap-callout">
-                <span data-i18n="ch3.gapLabel">经理判断</span>
-                <p id="val-gap-text" data-i18n="ch3.gapBase">当前股价还未充分反映云业务盈利改善，仍留有约 +12.7% 安全边际。</p>
-              </div>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch3.s0">对照现价</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch3.s1">切换情景</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch3.s2">看清边际</span></button>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="technicals" class="chapter" aria-labelledby="title-technicals">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-technicals"/></svg>
-            <strong data-i18n="ch4.cat">技术面分析</strong>
-            <span lang="en">Technicals</span>
-          </div>
-          <h2 id="title-technicals"><span data-i18n="ch4.h2a">不用学会看 K 线，</span><br><span data-i18n="ch4.h2b">也能把握买卖节奏。</span></h2>
-          <p data-i18n="ch4.desc">自动识别中期趋势、关键支撑压力位与短期过热信号。好公司也不必盲目追高，帮你用更稳妥的节奏分批应对。</p>
+      <section id="view-fundamentals" class="panel feature opposite" aria-labelledby="research-title">
+        <span class="anchor" aria-hidden="true" id="fundamentals"></span>
+        <h2 id="research-title"><svg><use href="#building"/></svg><span data-en="Company research">公司研究</span><small class="demo">DEMO</small></h2>
+        <div class="metric"><strong>MSFT</strong></div>
+        <div class="research" role="group" aria-label="报告" data-label-en="Report">
+          <button type="button" data-view="business" aria-pressed="true"><svg><use href="#doc"/></svg><span data-en="Business analysis">业务分析</span><svg><use href="#chevron"/></svg></button>
+          <button type="button" data-view="contents"><svg><use href="#list"/></svg><span data-en="Contents">目录</span><svg><use href="#chevron"/></svg></button>
+          <button type="button" data-view="ask"><svg><use href="#ask"/></svg><span data-en="Ask Spontra">问 Spontra</span><svg><use href="#chevron"/></svg></button>
         </div>
+      </section>
 
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="技术面趋势与支撑压力位演示">
-          <div class="scene scene-technicals">
-            <div class="ios-sheet">
-              <div class="sheet-top">
-                <div>
-                  <strong class="sheet-ticker" data-i18n="ch4.title">GOOGL · 技术面与节奏</strong>
-                  <span class="sheet-sub" data-i18n="ch4.sub">趋势结构 · 支撑压力 · 短期温度</span>
-                </div>
-                <strong class="up" data-i18n="ch4.status">震荡上行</strong>
-              </div>
-
-              <div class="stage-block step-a">
-                <svg class="tech-svg" viewBox="0 0 420 116" role="img" aria-label="价格趋势与支撑压力区间示意">
-                  <rect class="tech-zone-res" x="14" y="12" width="392" height="18" rx="4"/>
-                  <rect class="tech-zone-sup" x="14" y="76" width="392" height="18" rx="4"/>
-                  <path class="tech-ma" d="M18 86 C95 82, 165 72, 240 60 C305 50, 355 44, 398 38"/>
-                  <path class="tech-line" d="M18 92 L62 79 L98 85 L146 65 L186 72 L236 48 L278 58 L330 34 L362 46 L398 31"/>
-                  <circle class="dist-case-dot" cx="398" cy="31" r="4.5"/>
-                </svg>
-                <div class="axis-meta num">
-                  <span data-i18n="ch4.axisLeft">下方支撑 $132.5</span>
-                  <span data-i18n="ch4.axisRight">上方压力 $150.0</span>
-                </div>
-              </div>
-
-              <div class="stage-block step-b focus-grid num">
-                <div><small data-i18n="ch4.m1">趋势方向</small><b data-i18n="ch4.v1">震荡上行</b></div>
-                <div><small data-i18n="ch4.m2">距支撑位</small><b>4.3%</b></div>
-                <div><small data-i18n="ch4.m3">短期温度</small><b data-i18n="ch4.v3">适中未热</b></div>
-              </div>
-
-              <div class="stage-block step-c gap-callout">
-                <span data-i18n="ch4.ruleLabel">操作节奏建议</span>
-                <p data-i18n="ch4.ruleBody">中期上升结构保持完好，短期未出现过热信号。无需追高，靠近支撑区可分批布局。</p>
-              </div>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch4.s0">识别趋势</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch4.s1">标出价位</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch4.s2">提示节奏</span></button>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="macro" class="chapter" aria-labelledby="title-macro">
-      <div class="wrap chapter-layout">
-        <div class="chapter-copy">
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-macro"/></svg>
-            <strong data-i18n="ch5.cat">宏观分析</strong>
-            <span lang="en">Macro</span>
-          </div>
-          <h2 id="title-macro"><span data-i18n="ch5.h2a">不用天天刷新闻，</span><br><span data-i18n="ch5.h2b">大环境变了主动告诉你。</span></h2>
-          <p data-i18n="ch5.desc">后台持续监测利率升降、资金松紧与避险情绪，不必每天刷财经资讯，直接把宏观变化翻译成对你持仓的影响。</p>
+      <section id="view-macro" class="panel feature" aria-labelledby="macro-title">
+        <span class="anchor" aria-hidden="true" id="macro"></span>
+        <h2 id="macro-title"><svg><use href="#globe"/></svg><span data-en="Macro">宏观</span></h2>
+        <div class="quote"><span>10Y − 2Y</span><time datetime="2026-12-24">2026.12.24</time></div>
+        <div class="metric"><strong>19 bps</strong><span>+2 bps</span></div>
+        <div class="plot" role="slider" aria-label="美债期限利差" data-label-en="Treasury spread" tabindex="0"></div>
+        <div class="switch" role="group" aria-label="宏观指标" data-label-en="Macro views">
+          <button type="button" data-view="macro" data-en="Overview" aria-pressed="true">宏观概览</button>
+          <button type="button" data-view="rates" data-en="10Y − 2Y spread">美债期限利差</button>
         </div>
-
-        <figure class="demo" data-step="2" data-durations="1400,1500,1600" aria-label="宏观环境与账户联动演示">
-          <div class="scene scene-macro">
-            <div class="ios-sheet">
-              <div class="sheet-top">
-                <div>
-                  <strong class="sheet-ticker" data-i18n="ch5.title">市场宏观气候</strong>
-                  <span class="sheet-sub" data-i18n="ch5.sub">利率 · 资金松紧 · 避险情绪</span>
-                </div>
-                <strong class="up" data-i18n="ch5.regime">偏宽松</strong>
-              </div>
-
-              <div class="stage-block step-a focus-grid num">
-                <div><small data-i18n="ch5.m1">长短利率差</small><b>+0.24%</b></div>
-                <div><small data-i18n="ch5.m2">实际利率</small><b>1.92%</b></div>
-                <div><small data-i18n="ch5.m3">避险情绪</small><b data-i18n="ch5.v3">平稳</b></div>
-              </div>
-
-              <div class="stage-block step-b">
-                <svg class="macro-svg" viewBox="0 0 420 96" role="img" aria-label="宏观环境变化趋势">
-                  <line class="dist-axis" x1="16" y1="54" x2="404" y2="54"/>
-                  <path class="macro-prior" d="M16 74 C76 76, 130 68, 185 60 C250 51, 325 46, 404 42"/>
-                  <path class="macro-line" d="M16 68 C78 66, 132 58, 194 46 C262 34, 330 28, 404 22"/>
-                  <circle class="dist-case-dot" cx="404" cy="22" r="4"/>
-                </svg>
-                <div class="axis-meta num">
-                  <span data-i18n="ch5.axisLeft">6 个月前偏紧</span>
-                  <span data-i18n="ch5.axisRight">当前偏宽松</span>
-                </div>
-              </div>
-
-              <div class="stage-block step-c gap-callout">
-                <span data-i18n="ch5.ruleLabel">对持仓的影响</span>
-                <p data-i18n="ch5.ruleBody">当前资金环境相对友好；一旦市场避险情绪急升或利率异常，会主动发简报提醒你加强防御。</p>
-              </div>
-            </div>
-          </div>
-          <figcaption>
-            <span class="step-list">
-              <button type="button" class="step s0"><i></i><span data-i18n="ch5.s0">监测大环境</span></button>
-              <button type="button" class="step s1"><i></i><span data-i18n="ch5.s1">判断气候变化</span></button>
-              <button type="button" class="step s2"><i></i><span data-i18n="ch5.s2">关联你的账户</span></button>
-            </span>
-          </figcaption>
-        </figure>
+      </section>
+      <div class="reel-controls">
+        <button class="transport" type="button" aria-label="播放演示" data-label-en="Play demo">
+          <svg class="play"><use href="#play"/></svg><svg class="pause"><use href="#pause"/></svg>
+        </button>
+        <span class="count" aria-hidden="true">01</span>
+        <div class="progress"><i></i></div>
+        <span aria-hidden="true">05</span>
       </div>
-    </section>
-
-    <section class="install" id="setup" aria-labelledby="install-title">
-      <div class="wrap install-layout">
-        <div>
-          <div class="category">
-            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-            <strong data-i18n="inst.cat">获取 Spontra</strong>
-          </div>
-          <h2 id="install-title"><span data-i18n="inst.h2a">把专业投研团队，</span><br><span data-i18n="inst.h2b">装进你的手机。</span></h2>
-          <a class="download" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">
-            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-            <span data-i18n="inst.cta">申请 TestFlight 体验</span>
+      <a class="next" href="#technicals" aria-label="下一屏" data-label-en="Next screen"><svg><use href="#down"/></svg></a>
+      <footer id="view-setup" class="panel finale">
+        <span class="anchor" aria-hidden="true" id="setup"></span>
+        <div class="end-actions">
+          <a class="invite primary" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">
+            <span data-en="Join TestFlight">申请 TestFlight</span><svg><use href="#external"/></svg>
           </a>
-          <small class="requirements">
-            <span data-i18n="inst.req1">iPhone 与 iPad</span>
-            <i aria-hidden="true"></i>
-            <span data-i18n="inst.req2">iOS 18 或更高版本</span>
-          </small>
+          <a class="replay" href="#top" aria-label="回到顶部" data-label-en="Back to top"><svg><use href="#down"/></svg></a>
         </div>
-
-        <div class="instructions">
-          <ol class="install-steps">
-            <li>
-              <b data-i18n="inst.st1t">加入 TestFlight 或本地构建</b>
-              <p data-i18n="inst.st1p">发邮件申请 TestFlight 内部测试邀请，或从 SpontraApp 仓库用 Xcode 直接运行。</p>
-            </li>
-            <li>
-              <b data-i18n="inst.st2t">不用学金融，也不用看新闻</b>
-              <p data-i18n="inst.st2p">打开即可看懂公司基本面、估值与技术节奏；受邀账号可用邮箱验证码同步自选与持仓。</p>
-            </li>
-            <li>
-              <b data-i18n="inst.st3t">像专业基金一样打理账户</b>
-              <p data-i18n="inst.st3p">自动盯住仓位比例与安全红线，环境变化时主动简报提醒，需要调仓前先试算结果。</p>
-            </li>
-          </ol>
+        <div class="links">
+          <a href="../">PodStrat<svg><use href="#external"/></svg></a>
+          <a href="https://businessview.info/spontra-ios/" data-en="Privacy &amp; support">隐私与支持</a>
+          <a href="https://github.com/Paikchu/Spontra/tree/main/ios" data-en="iOS source">iOS 源码</a>
+          <a href="https://github.com/Paikchu/Spontra">GitHub<svg><use href="#external"/></svg></a>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap footer-inner">
-      <a class="brand" href="#top" aria-label="Spontra，回到顶部">
-        <img src="../assets/spontra.svg" width="32" height="32" alt="">
-        <strong>Spontra</strong>
-      </a>
-      <div>
-        <a href="https://businessview.info/spontra-ios/">
-          <span data-i18n="foot.privacy">隐私与支持</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-upRight"/></svg>
-        </a>
-        <a href="https://github.com/Paikchu/SpontraApp">
-          <span data-i18n="foot.ios">iOS 源码</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-upRight"/></svg>
-        </a>
-        <a href="https://github.com/Paikchu/Spontra">
-          <span data-i18n="foot.engine">研究引擎</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-upRight"/></svg>
-        </a>
-        <a href="../">
-          <span data-i18n="foot.org">聚策 PodStrat</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-upRight"/></svg>
-        </a>
-      </div>
+      </footer>
     </div>
-  </footer>
-
-  <script src="site.js?v=3"></script>
+  </main>
+  <dialog id="viewer" aria-label="界面预览" data-label-en="Screen viewer" data-lenis-prevent>
+    <button class="close" type="button" aria-label="关闭" data-label-en="Close" autofocus><svg><use href="#close"/></svg></button>
+    <button class="prev-screen" type="button" aria-label="上一张" data-label-en="Previous screen"><svg><use href="#chevron"/></svg></button>
+    <button class="photo" type="button" aria-label="放大" aria-pressed="false"></button>
+    <small class="demo">DEMO</small>
+    <button class="next-screen" type="button" aria-label="下一张" data-label-en="Next screen"><svg><use href="#chevron"/></svg></button>
+  </dialog>
 </body>
 </html>
