@@ -59,6 +59,7 @@
   let chosen = false;
   let lenis;
   let preview = 0;
+  let screenRequest = 0;
   const en = () => root.lang === 'en';
   const label = (zh, english) => en() ? english : zh;
 
@@ -250,9 +251,10 @@
     swapScreen(name);
   }
 
-  function loadShot(src) {
+  function loadShot(src, priority = 'low') {
     if (shots.has(src)) return shots.get(src);
     const img = new Image();
+    img.fetchPriority = priority;
     img.src = src;
     const ready = img.decode().then(() => img).catch(() => {
       shots.delete(src);
@@ -266,16 +268,26 @@
   async function swapScreen(name, animate = true) {
     const src = screenSrc(name);
     const old = $('.screen', display);
-    if (old.src === new URL(src, document.baseURI).href && (!old.complete || old.naturalWidth)) return;
-    const img = await loadShot(src);
-    if (!img || src !== screenSrc(selected) || old !== $('.screen', display)) return;
+    const request = ++screenRequest;
+    if (old.src === new URL(src, document.baseURI).href && (!old.complete || old.naturalWidth)) {
+      display.removeAttribute('aria-busy');
+      return;
+    }
+    // A cold jump must never pair one company's screenshot with another panel.
+    // Cached images resolve before paint. Longer loads reveal the launch mark.
+    display.setAttribute('aria-busy', 'true');
+    const started = performance.now();
+    let img = await loadShot(src, 'high');
+    if (!img && request === screenRequest) img = await loadShot(src, 'high');
+    if (request !== screenRequest || !img) return;
+    display.removeAttribute('aria-busy');
     img.alt = screenTitle(name);
     img.className = 'screen';
     img.getAnimations().forEach(animation => animation.cancel());
     old.getAnimations().forEach(animation => animation.cancel());
     $('.outgoing', display)?.remove();
     old.replaceWith(img);
-    if (animate && !reduced.matches) {
+    if (animate && !reduced.matches && performance.now() - started < 120) {
       const slide = name === 'rates' || name === 'ask';
       const transition = slide
         ? [{clipPath: 'inset(100% 0 0 0)'}, {clipPath: 'inset(0)'}]
@@ -303,6 +315,18 @@
   // destination on the scroll track, leaving native fragment navigation intact.
   const anchors = all('.anchor');
   story.prepend(...anchors);
+  // Without motion there is no travel time to fetch a new view. Warm only
+  // the main screens after the hero, keeping optional variations on demand.
+  const warmChapters = () => {
+    if (navigator.connection?.saveData) return;
+    for (const chapter of frames.slice(2, -1)) loadShot(screenSrc(chapter[0]));
+  };
+  if (reduced.matches) heroScreen.decode().then(warmChapters, () => {});
+  chapters.forEach((link, i) => {
+    const warm = () => loadShot(screenSrc(frames[i + 1][0]));
+    link.addEventListener('pointerenter', warm);
+    link.addEventListener('focus', warm);
+  });
   const rail = $('.progress i');
   const count = $('.count');
   const shadow = $('.shadow');
@@ -355,7 +379,7 @@
     count.textContent = '0' + clamp(next, 1, 5);
     advance.href = links[Math.min(6, next + 1)];
     select(frames[next][0]);
-    if (!navigator.connection?.saveData && next > 0) {
+    if (!navigator.connection?.saveData && next > 0 && next < 6) {
       const near = [frames[next + 1]?.[0], frames[next][1]].filter(Boolean);
       for (const name of near) loadShot(screenSrc(name));
     }
@@ -575,6 +599,7 @@
   reduced.addEventListener('change', () => {
     cancel();
     configureMotion();
+    if (reduced.matches) warmChapters();
     render(progress, true);
   });
 
