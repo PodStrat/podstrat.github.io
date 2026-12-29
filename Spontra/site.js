@@ -9,15 +9,18 @@
   const smooth = t => t * t * (3 - 2 * t);
   const ease = t => 1 - (1 - t) ** 3;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(max-width: 820px) and (orientation: portrait), (max-width: 680px) and (min-height: 520px)');
+  const compact = matchMedia('(max-width: 820px) and (orientation: portrait), (max-width: 680px) and (min-height: 621px)');
   const landscape = matchMedia('(max-height: 620px) and (orientation: landscape)');
   const story = $('#story');
   const stage = $('#stage');
   const phone = $('.phone');
   const rig = $('.rig');
   const display = $('.display');
-  // Keep the brand visible while the native screen downloads on a cold visit.
-  $('.island', display).before(heroScreen);
+  const hitArea = $('.screen-hit');
+  const native = new Image(1206, 2622);
+  native.className = 'screen';
+  native.alt = '';
+  $('.case', display).before(native);
   const chapters = all('.chapters a');
   const links = ['#top', ...chapters.map(link => link.hash), '#setup'];
   const panels = all('.panel');
@@ -39,22 +42,27 @@
     valuation: [50,40], bear: [20,40], bull: [80,40],
     contents: [13,29], ask: [37,29], rates: [27,74]
   };
-  // Each stop uses a native capture. The order doubles as the playback sequence.
-  const frames = [
-    ['amzn'],
-    ['amzn', 'amzn6', 'amzn3', 'amzn1'],
-    ['portfolio', 'etf', 'stocks', 'options'],
-    ['valuation', 'bear', 'bull'],
-    ['business', 'contents', 'ask'],
-    ['macro', 'rates'],
-    ['amzn']
-  ];
-  const gallery = frames.slice(1, -1).flat();
-  const isDemo = name => frames[2].includes(name) || frames[3].includes(name) || name === 'ask';
+  // The first two stops share the interactive example. Only native app
+  // views belong in the gallery and in the image loader.
+  const views = {
+    '#top': ['project'],
+    '#review': ['project', 'renewal', 'light', 'limit', 'heavy'],
+    '#risk': ['portfolio', 'etf', 'stocks', 'options'],
+    '#fundamentals': ['business', 'contents', 'ask'],
+    '#valuation': ['valuation', 'bear', 'bull'],
+    '#technicals': ['amzn', 'amzn6', 'amzn3', 'amzn1'],
+    '#macro': ['macro', 'rates'],
+    '#setup': ['portfolio']
+  };
+  const frames = links.map(key => views[key]);
+  const endScene = links.length - 1;
+  const gallery = frames.slice(2, -1).flat();
+  const isDemo = name => views['#risk'].includes(name) || views['#valuation'].includes(name) || name === 'ask';
   const shots = new Map();
   const screenSrc = name => 'media/' + name + '-' + root.dataset.theme + '.webp';
   let index = 0;
-  let selected = 'amzn';
+  let selected = 'project';
+  let edited = false;
   let playing = false;
   let chosen = false;
   let lenis;
@@ -62,6 +70,13 @@
   let screenRequest = 0;
   const en = () => root.lang === 'en';
   const label = (zh, english) => en() ? english : zh;
+
+  const review = positionReview({
+    label, reduced,
+    onEdit() { cancel(); chosen = edited = true; },
+    onOpen() { cancel(); lenis?.stop(); },
+    onClose() { lenis?.start(); }
+  });
 
   function screenTitle(name) {
     const choice = $('[data-view="' + name + '"]');
@@ -75,14 +90,15 @@
       if (attr) el.setAttribute(attr, label(zh, english));
       else el.textContent = label(zh, english);
     }
-    document.title = label('Spontra | 个人投研经理', 'Spontra | Personal investment research');
+    document.title = label('Spontra | 美股持仓复盘', 'Spontra | US stock portfolio review');
     $('meta[name="description"]').content = label(
-      '在 iPhone 上使用 Spontra 查看个股走势、持仓风险、公司估值、研究报告和宏观数据。',
-      'Explore charts, portfolio risk, valuations, company research and macro data in Spontra for iPhone.'
+      '对照公司公告复核买入理由，按自己的仓位上限试算组合风险。体验 Spontra 美股持仓复盘示例，查看 iPhone 上的公司研究、估值和持仓分析。',
+      'Check why you bought against company filings and test portfolio risk against your own position limit. Explore Spontra for iPhone.'
     );
     $('#language').textContent = label('EN', '中文');
     $('#language').setAttribute('aria-label', label('EN · English', '中文 · 简体中文'));
-    $('.screen', display).alt = screenTitle(selected);
+    review.refresh();
+    if (gallery.includes(selected)) $('.screen', display).alt = screenTitle(selected);
     if (viewer.open) showPreview(preview);
     themeLabel();
     playbackLabel();
@@ -112,7 +128,7 @@
     setTheme(value);
     themeLabel();
     paintBackdrop();
-    swapScreen(selected, false);
+    if (gallery.includes(selected)) swapScreen(selected, false);
     render(progress, true);
     if (viewer.open) showPreview(preview);
   }
@@ -216,17 +232,27 @@
 
   function select(name) {
     const panel = panels[index];
+    const isNative = gallery.includes(name);
     document.body.toggleAttribute('data-demo', isDemo(name));
+    hitArea.hidden = !isNative;
+    review.show(!isNative);
+    if (!isNative) {
+      screenRequest++;
+      display.removeAttribute('aria-busy');
+      if (!edited) review.step(name);
+      selected = name;
+      return;
+    }
     for (const button of all('[data-view]', panel)) {
       button.setAttribute('aria-pressed', String(button.dataset.view === name));
     }
-    if (index === 1) redraw(Number(name.slice(4)));
-    if (index === 2) {
+    if (links[index] === '#technicals') redraw(Number(name.slice(4)));
+    if (links[index] === '#risk') {
       const dim = kind => name !== 'portfolio' && kind !== name;
       for (const bar of spectrum.children) bar.classList.toggle('dim', dim(bar.dataset.kind));
       all('dl div', panel).forEach((item, i) => item.classList.toggle('dim', dim(buckets[i])));
     }
-    if (index === 3) {
+    if (links[index] === '#valuation') {
       const [value, diff, mark] = scenarios[name];
       $('.metric strong', panel).textContent = value;
       const move = $('.metric span', panel);
@@ -287,7 +313,7 @@
     old.getAnimations().forEach(animation => animation.cancel());
     $('.outgoing', display)?.remove();
     old.replaceWith(img);
-    if (animate && !reduced.matches && performance.now() - started < 120) {
+    if (old.naturalWidth && animate && !reduced.matches && performance.now() - started < 120) {
       const slide = name === 'rates' || name === 'ask';
       const transition = slide
         ? [{clipPath: 'inset(100% 0 0 0)'}, {clipPath: 'inset(0)'}]
@@ -310,20 +336,24 @@
   }
 
   // The pinned shot alternates left and right. Each landing has a quiet hold.
-  const stops = [0, .135, .3, .47, .64, .81, 1];
+  const stops = [0, .14, .29, .43, .56, .69, .82, 1];
   // A sticky panel has no unique document offset. Give each deep link a
   // destination on the scroll track, leaving native fragment navigation intact.
   const anchors = all('.anchor');
   story.prepend(...anchors);
   // Without motion there is no travel time to fetch a new view. Warm only
   // the main screens after the hero, keeping optional variations on demand.
+  function warmShot(name) {
+    if (gallery.includes(name)) loadShot(screenSrc(name));
+  }
   const warmChapters = () => {
     if (navigator.connection?.saveData) return;
     for (const chapter of frames.slice(2, -1)) loadShot(screenSrc(chapter[0]));
   };
-  if (reduced.matches) heroScreen.decode().then(warmChapters, () => {});
+  if (reduced.matches) warmChapters();
+  else if (!navigator.connection?.saveData) warmShot('portfolio');
   chapters.forEach((link, i) => {
-    const warm = () => loadShot(screenSrc(frames[i + 1][0]));
+    const warm = () => warmShot(frames[i + 1][0]);
     link.addEventListener('pointerenter', warm);
     link.addEventListener('focus', warm);
   });
@@ -332,9 +362,9 @@
   const shadow = $('.shadow');
   const advance = $('.next');
   const final = panels.at(-1);
-  const side = [1, 1, -1, 1, -1, 1, 0];
+  const side = [1, 1, -1, 1, -1, 1, -1, 0];
   const housing = deviceHousing($('.housing'));
-  const wings = ['valuation', 'portfolio'].map(name => {
+  const wings = ['valuation', 'amzn'].map(name => {
     const clone = document.createElement('div');
     clone.className = 'wing';
     clone.setAttribute('aria-hidden', 'true');
@@ -369,19 +399,19 @@
 
   function focus(next) {
     index = next;
-    chosen = false;
+    chosen = edited && next < 2;
     document.body.dataset.scene = next;
     chapters.forEach((link, i) => {
       if (i + 1 === next) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
     });
     panels.forEach((panel, i) => panel.inert = next !== i);
-    count.textContent = '0' + clamp(next, 1, 5);
-    advance.href = links[Math.min(6, next + 1)];
+    count.textContent = '0' + clamp(next, 1, chapters.length);
+    advance.href = links[Math.min(endScene, next + 1)];
     select(frames[next][0]);
-    if (!navigator.connection?.saveData && next > 0 && next < 6) {
+    if (!navigator.connection?.saveData && next > 0 && next < endScene) {
       const near = [frames[next + 1]?.[0], frames[next][1]].filter(Boolean);
-      for (const name of near) loadShot(screenSrc(name));
+      for (const name of near) warmShot(name);
     }
   }
 
@@ -399,8 +429,17 @@
     const travel = still ? Number(t >= .5) : smooth(range(t, .24, .76));
     const orbit = mix(side[a], side[b], travel);
     const hero = a === 0 ? 1 - travel : b === 0 ? travel : 0;
-    const end = b === 6 ? travel : a === 6 ? 1 - travel : 0;
-    const arc = still || !a || !b || a === 6 || b === 6 || travel === 1 ? 0 : Math.sin(Math.PI * travel);
+    const end = b === endScene ? travel : a === endScene ? 1 - travel : 0;
+    const arc = still || !a || !b || a === endScene || b === endScene || travel === 1 ? 0 : Math.sin(Math.PI * travel);
+    // On a small screen the same interactive surface expands out of the
+    // device. Keep its controls and values intact across orientation changes.
+    const fullReview = mobile && nearest === 1;
+    review.expand(fullReview);
+    // Preserve canvas sizing if the phone rotates while the demo is expanded.
+    rig.style.visibility = fullReview ? 'hidden' : 'visible';
+    if (mobile && !still && (a === 1 || b === 1)) {
+      rig.style.opacity = 1 - .76 * smooth(range(a === 1 ? 1 - t : t, .31, .5));
+    } else rig.style.opacity = 1;
     const x = mobile ? 0 : extent * orbit * (.211 - hero * .021);
     const y = height * (mobile ? .094 * hero - .038 * (1 - hero) - .048 * end : .012 * hero - (flat ? .065 : .088) * end);
     const size = mobile ? 1.144 - hero * .16 - end * .42 : 1.045 - hero * .068 - end * (flat ? .48 : .366);
@@ -418,13 +457,14 @@
     for (let i = 0; i < panels.length; i++) {
       const panel = panels[i];
       const active = i === nearest;
-      const amount = !active ? 0 : still ? 1 : i === a
-        ? 1 - smooth(range(t, .27, .46)) : ease(range(t, .54, .77));
+      const amount = !active ? 0 : still ? 1 : fullReview
+        ? ease(range(i === a ? 1 - t : t, .478, .7))
+        : i === a ? 1 - smooth(range(t, .27, .46)) : ease(range(t, .54, .77));
       panel.hidden = amount <= .005;
       panel.style.pointerEvents = amount > .6 ? 'auto' : 'none';
       if (panel.hidden) continue;
       panel.style.opacity = amount;
-      if (i === 6) {
+      if (i === endScene) {
         final.style.transform = 'translateY(' + (1 - amount) * 90 + '%)';
       } else if (mobile) {
         panel.style.transform = 'translateY(' + (1 - amount) * (i ? 50 : -36) + 'px)';
@@ -473,7 +513,7 @@
       render(goal, true);
       return;
     }
-    loadShot(screenSrc(frames[i][0]));
+    warmShot(frames[i][0]);
     scrollingTo = { origin: index, target: i, from: progress, goal, time: performance.now() };
   }
   // A short camera move between chapters, a longer hold for each action.
@@ -483,6 +523,10 @@
     if (index === frames.length - 1) return;
     scrollingTo = null;
     if (!run) {
+      if (index < 2) {
+        edited = false;
+        select('project');
+      }
       run = { scene: index, frame: frames[index].indexOf(selected), time: 0 };
     }
     chosen = false;
@@ -498,10 +542,10 @@
     const { scene, frame } = run;
     const views = frames[scene];
     const last = frame === views.length - 1;
-    const hold = scene === 0 ? 0 : scene === 4 ? 2.4 : 1.75;
+    const hold = [0, 3.25, 1.75, 2.4][scene] ?? 1.75;
     if (scene >= frames.length - 1) { cancel(); return; }
     const next = last ? frames[scene + 1][0] : views[frame + 1];
-    if (run.time === dt) loadShot(screenSrc(next));
+    if (run.time === dt) warmShot(next);
     if (run.time < hold) return;
     if (!last) {
       run.time = 0;
@@ -539,13 +583,14 @@
       const snap = reduced.matches || progress < 0 || Math.abs(delta) < .00006 || Math.abs(delta) > .12;
       render(snap ? target : progress + delta * (1 - Math.exp(-dt * follow)));
     }
-    if (moved && !chosen && !reduced.matches && index > 0 && index < 6 && Math.abs(raw - stops[index]) < .065) {
+    if (moved && !chosen && !reduced.matches && index > 0 && index < endScene && Math.abs(raw - stops[index]) < .065) {
       const variants = frames[index];
       const segment = Math.floor(range(raw - stops[index], .008, .05) * (variants.length - 1) + .5);
       if (variants[segment] !== selected) select(variants[segment]);
     }
   }
 
+  const dialogs = all('dialog');
   function tick(now) {
     const dt = clamp((now - lastTick) / 1000, 0, .06);
     lastTick = now;
@@ -559,7 +604,7 @@
       place(p * total);
       render(p, true, { ...scrollingTo, at: .22 + .56 * k });
       if (k >= 1) scrollingTo = null;
-    } else if (!run && !viewer.open) scrub(now, dt);
+    } else if (!run && !dialogs.some(dialog => dialog.open)) scrub(now, dt);
     const fill = range(window.scrollY / total, .02, .955).toFixed(4);
     if (rail.dataset.fill !== fill) {
       rail.dataset.fill = fill;
@@ -615,24 +660,24 @@
   // Match taps to the action on the visible native view. Keyboard activation
   // and the rest of the phone open a full-size copy of the current screen.
   function targetAt(event) {
-    if (index < 1 || index > 5 || selected === 'ask' || scrollingTo) return null;
+    if (index < 2 || index >= endScene || selected === 'ask' || scrollingTo) return null;
     const rect = display.getBoundingClientRect();
     const x = 100 * (event.clientX - rect.left) / rect.width;
     const y = 100 * (event.clientY - rect.top) / rect.height;
     if (selected === 'contents') return y < 26 || x > 68 || y > 86 ? 'business' : null;
     if (selected === 'rates') return y < 50 || (y < 55 && x > 82) ? 'macro' : null;
-    const dx = index === 3 ? 15 : 11;
-    const dy = index === 2 || index === 3 ? 6 : 3.5;
+    const dx = links[index] === '#valuation' ? 15 : 11;
+    const dy = links[index] === '#risk' || links[index] === '#valuation' ? 6 : 3.5;
     const hit = frames[index].find(key => {
       const point = tapTargets[key];
       return point && Math.abs(point[0] - x) < dx && Math.abs(point[1] - y) < dy;
     });
-    return index === 2 && hit === selected ? 'portfolio' : hit;
+    return links[index] === '#risk' && hit === selected ? 'portfolio' : hit;
   }
-  phone.onpointermove = event => {
-    if (event.pointerType === 'mouse') phone.style.cursor = targetAt(event) ? 'pointer' : 'zoom-in';
+  hitArea.onpointermove = event => {
+    if (event.pointerType === 'mouse') hitArea.style.cursor = targetAt(event) ? 'pointer' : 'zoom-in';
   };
-  phone.onclick = event => {
+  hitArea.onclick = event => {
     const target = event.detail && targetAt(event);
     cancel();
     if (target) {

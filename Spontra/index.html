@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f5f7f6">
-  <title>Spontra | 个人投研经理</title>
-  <meta name="description" content="在 iPhone 上使用 Spontra 查看个股走势、持仓风险、公司估值、研究报告和宏观数据。">
+  <title>Spontra | 美股持仓复盘</title>
+  <meta name="description" content="对照公司公告复核买入理由，按自己的仓位上限试算组合风险。体验 Spontra 美股持仓复盘示例，查看 iPhone 上的公司研究、估值和持仓分析。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Spontra">
+  <meta property="og:title" content="Spontra | 美股持仓复盘">
+  <meta property="og:description" content="买入理由还成立吗？仓位超限了吗？切换买入理由，试算同一市场情景下的组合损失。">
   <meta property="og:url" content="https://podstrat.github.io/Spontra/">
-  <meta property="og:image" content="https://podstrat.github.io/Spontra/media/spontra.png">
+  <meta property="og:image" content="https://podstrat.github.io/Spontra/media/review.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Spontra iOS · AMZN 技术面">
+  <meta property="og:image:alt" content="Spontra · 持仓复盘与仓位试算示例">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://podstrat.github.io/Spontra/">
   <link rel="icon" href="../assets/spontra.svg" type="image/svg+xml">
@@ -37,19 +38,16 @@
       ((navigator.languages || [navigator.language]).some(l => language(l) === 'zh-CN') ? 'zh-CN' : 'en');
     setTheme(storage.get('color-scheme'));
     root.className = 'boot';
-    const heroScreen = new Image(1206, 2622);
-    heroScreen.className = 'screen';
-    heroScreen.alt = 'Spontra · AMZN';
-    heroScreen.fetchPriority = 'high';
-    heroScreen.src = 'media/amzn-' + root.dataset.theme + '.webp';
     document.addEventListener('DOMContentLoaded', () => root.classList.replace('boot', 'static'));
   </script>
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
+  <link rel="stylesheet" href="review.css?v=1">
   <script defer src="vendor/lenis-1.3.32.min.js"></script>
   <script defer src="device.js?v=5"></script>
   <script defer src="contours.js?v=5"></script>
   <script defer src="series.js?v=5"></script>
-  <script defer src="site.js?v=6"></script>
+  <script defer src="review.js?v=1"></script>
+  <script defer src="site.js?v=7"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -65,6 +63,9 @@
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4 12H2m20 0h-2M5 5l1.4 1.4M19 5l-1.4 1.4M5 19l1.4-1.4M19 19l-1.4-1.4"/></symbol>
+    <symbol id="review-icon" viewBox="0 0 24 24"><path d="M13 3H5v18h14v-6M9 9h2m-2 4h3m-3 4h5M14 7l2 2 5-5"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5m0-9v.25" stroke-width="2.1"/></symbol>
     <symbol id="chart" viewBox="0 0 24 24">
       <path d="M5 8v3m0 6.5V21M12 2v3m0 9v3M19 6v3m0 6.5V19"/>
       <rect x="3" y="11" width="4" height="6.5" rx="1.1"/><rect x="10" y="5" width="4" height="9" rx="1.1"/><rect x="17" y="9" width="4" height="6.5" rx="1.1"/>
@@ -88,10 +89,11 @@
       <small class="demo">DEMO</small>
     </div>
     <nav class="chapters" aria-label="功能" data-label-en="Features">
-      <a href="#technicals"><svg><use href="#chart"/></svg><span data-en="Charts">技术面</span></a>
+      <a href="#review"><svg><use href="#review-icon"/></svg><span data-en="Review">复盘</span></a>
       <a href="#risk"><svg><use href="#pie"/></svg><span data-en="Portfolio">持仓</span></a>
-      <a href="#valuation"><svg><use href="#dial"/></svg><span data-en="Valuation">估值</span></a>
       <a href="#fundamentals"><svg><use href="#building"/></svg><span data-en="Research">研究</span></a>
+      <a href="#valuation"><svg><use href="#dial"/></svg><span data-en="Valuation">估值</span></a>
+      <a href="#technicals"><svg><use href="#chart"/></svg><span data-en="Charts">技术面</span></a>
       <a href="#macro"><svg><use href="#globe"/></svg><span data-en="Macro">宏观</span></a>
     </nav>
     <div class="tools">
@@ -99,7 +101,7 @@
       <button id="theme" type="button" aria-label="深色模式">
         <svg class="if-light"><use href="#moon"/></svg><svg class="if-dark"><use href="#sun"/></svg>
       </button>
-      <a class="invite mini" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">TestFlight<svg><use href="#external"/></svg></a>
+      <a class="invite mini" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight"><span data-en="TestFlight">申请内测</span><svg><use href="#external"/></svg></a>
     </div>
   </header>
 
@@ -107,41 +109,91 @@
     <div id="stage">
       <div class="backdrop" aria-hidden="true"><canvas></canvas></div>
       <section class="hero panel" aria-labelledby="wordmark">
-        <div id="wordmark">Spontra</div>
+        <h2 id="wordmark"><span data-en="Does the thesis hold?">买入理由还成立吗？</span><span data-en="Over your limit?">仓位超限了吗？</span></h2>
         <div class="actions">
-          <a class="invite primary" href="mailto:zychuh324@gmail.com?subject=Spontra%20iOS%20TestFlight">
-            <span data-en="Join TestFlight">申请 TestFlight</span><svg><use href="#external"/></svg>
-          </a>
+          <a class="invite primary" href="#review"><span data-en="Try a review">体验复盘</span><svg><use href="#down"/></svg></a>
           <button id="tour" type="button"><svg><use href="#play"/></svg><span data-en="Play demo">播放演示</span></button>
         </div>
       </section>
 
       <div class="rig">
         <div class="shadow"></div>
-        <button class="phone" type="button" aria-label="放大查看界面" data-label-en="Enlarge screen" aria-haspopup="dialog">
+        <div class="phone">
           <canvas class="housing" aria-hidden="true"></canvas>
-          <span class="glass">
-            <span class="display">
+          <div class="glass">
+            <div class="display">
               <svg class="app-icon launch" aria-hidden="true"><use href="#app-mark"/></svg>
-              <noscript><img class="screen" src="media/amzn-light.webp" alt="Spontra · AMZN 技术面"></noscript>
+              <noscript><img class="screen" src="media/portfolio-light.webp" alt="Spontra · 持仓示例"></noscript>
+              <div class="case" aria-label="网页模拟复盘" data-label-en="Simulated review" role="group">
+                <div class="statusbar" aria-hidden="true">
+                  <span>09:41</span>
+                  <svg viewBox="0 0 79 14" fill="currentColor"><path d="M1 9h3v4H1zM6 7h3v6H6zM11 4h3v9h-3zM16 1h3v12h-3zM24 5q10-9 20 0l-2.2 2q-8-7-15.6 0zM28 8.2q6-5.5 12 0l-2 2q-4-3-8 0zM31.5 11.6q2.5-2.5 5 0L34 14z"/><rect x="49" y="1.2" width="26" height="11.6" rx="3.5" fill="none" stroke="currentColor" stroke-width=".9" opacity=".55"/><rect x="50.6" y="2.8" width="22.8" height="8.4" rx="2.1"/><path d="M76.5 5q4 2 0 4z"/></svg>
+                </div>
+                <div class="case-title"><svg class="app-icon" aria-hidden="true"><use href="#app-mark"/></svg><span data-en="Position review">持仓复盘</span><small data-en="Web demo">网页示例</small></div>
+                <div class="evidence">
+                  <button type="button" id="change-reason">
+                    <span class="case-line"><span data-en="Why I bought">我的买入理由</span><span class="case-link"><span data-en="Switch">切换</span><svg><use href="#swap"/></svg></span></span>
+                    <strong id="reason-copy">本季验收，按期回款</strong>
+                  </button>
+                  <button type="button" id="filing" aria-haspopup="dialog">
+                    <span class="case-line"><span data-en="Sample filing">模拟公告</span><span class="case-link"><span data-en="Source">原文</span><svg><use href="#external"/></svg></span></span>
+                    <strong data-en="Sign-off delayed a quarter">项目验收推迟至下季</strong>
+                    <span id="meaning" aria-live="polite">回款时间待确认</span>
+                  </button>
+                </div>
+                <div class="exposure">
+                  <div class="case-line"><span data-en="DEMO weight">DEMO 仓位</span><span data-en="My limit 15%">我的上限 15%</span></div>
+                  <div class="gauge">
+                    <svg viewBox="0 0 300 164" aria-hidden="true"></svg>
+                    <strong id="current-weight">25%</strong>
+                    <span id="limit-state">超出 10 个百分点</span>
+                  </div>
+                </div>
+                <button type="button" class="losses" aria-haspopup="dialog">
+                  <span class="case-line"><span data-en="Portfolio loss · Market −15%">组合损失 · 大盘跌 15%</span><svg><use href="#info"/></svg></span>
+                  <span class="comparison">
+                    <span><strong id="loss-now">$15,000</strong><span id="weight-now">当前 25%</span></span>
+                    <svg><use href="#down"/></svg>
+                    <span><strong>$12,600</strong><span data-en="At 15%">假设 15%</span></span>
+                  </span>
+                  <span class="scenario-changes">
+                    <span class="case-line tiny-heading"><span data-en="At 15% vs. now">假设仓位改为 15%</span><svg><use href="#info"/></svg></span>
+                    <span class="case-line"><span data-en="Market falls 15%">大盘跌 15%</span><strong id="compact-down"></strong></span>
+                    <span class="case-line"><span data-en="Only DEMO +20%">仅 DEMO 涨 20%</span><strong id="compact-up"></strong></span>
+                  </span>
+                </button>
+                <span class="home-bar"></span>
+              </div>
               <span class="island"></span><span class="tap" aria-hidden="true"></span>
-            </span>
-          </span>
-        </button>
+            </div>
+          </div>
+          <button class="screen-hit" type="button" aria-label="放大查看界面" data-label-en="Enlarge screen" aria-haspopup="dialog" hidden></button>
+        </div>
       </div>
 
-      <section id="view-technicals" class="panel feature" aria-labelledby="charts-title">
-        <span class="anchor" aria-hidden="true" id="technicals"></span>
-        <h2 id="charts-title"><svg><use href="#chart"/></svg><span data-en="Price chart">技术面</span></h2>
-        <div class="quote"><span>AMZN</span><time datetime="2026-12-24">2026.12.24</time></div>
-        <div class="metric"><strong>$274.21</strong><span>+0.35%</span></div>
-        <div class="plot" role="slider" aria-label="历史收盘价" data-label-en="Closing price" tabindex="0"></div>
-        <div class="switch" role="group" aria-label="时间范围" data-label-en="Time range">
-          <button type="button" data-view="amzn1" data-en="1M">1 个月</button>
-          <button type="button" data-view="amzn3" data-en="3M">3 个月</button>
-          <button type="button" data-view="amzn6" data-en="6M">6 个月</button>
-          <button type="button" data-view="amzn" data-en="1Y" aria-pressed="true">1 年</button>
+      <section id="view-review" class="panel feature" aria-labelledby="review-title">
+        <span class="anchor" aria-hidden="true" id="review"></span>
+        <h2 id="review-title"><svg><use href="#review-icon"/></svg><span data-en="Position review">持仓复盘</span><small>DEMO</small></h2>
+        <div class="quote" data-en="Why I bought">我的买入理由</div>
+        <div class="switch reasons" role="group" aria-label="买入理由" data-label-en="Why I bought">
+          <button type="button" data-reason="project" data-en="Project delivery" aria-pressed="true">验收回款</button>
+          <button type="button" data-reason="renewal" data-en="Renewal rate" aria-pressed="false">订阅续约</button>
         </div>
+        <div class="weights" role="group" aria-label="仓位试算" data-label-en="Position size simulation">
+          <div class="quote"><label for="weight" data-en="DEMO weight">DEMO 仓位</label><output for="weight">25%</output></div>
+          <input type="range" id="weight" min="1" max="35" step="1" value="25">
+          <div class="presets">
+            <button type="button" data-weight="5">5%</button>
+            <button type="button" data-weight="15" data-en="Limit 15%">上限 15%</button>
+            <button type="button" data-weight="25">25%</button>
+            <button type="button" data-weight="35">35%</button>
+          </div>
+        </div>
+        <button type="button" class="tradeoffs" aria-haspopup="dialog">
+          <span class="case-line"><span data-en="At 15% vs. current weight">假设仓位改为 15%</span><svg><use href="#info"/></svg></span>
+          <span class="case-line"><span data-en="Market falls 15%">大盘跌 15%</span><strong id="downside"></strong></span>
+          <span class="case-line"><span data-en="Only DEMO +20%">仅 DEMO 涨 20%</span><strong id="upside"></strong></span>
+        </button>
       </section>
 
       <section id="view-risk" class="panel feature opposite" aria-labelledby="risk-title">
@@ -165,7 +217,18 @@
         </div>
       </section>
 
-      <section id="view-valuation" class="panel feature" aria-labelledby="valuation-title">
+      <section id="view-fundamentals" class="panel feature" aria-labelledby="research-title">
+        <span class="anchor" aria-hidden="true" id="fundamentals"></span>
+        <h2 id="research-title"><svg><use href="#building"/></svg><span data-en="Company research">公司研究</span><small class="demo">DEMO</small></h2>
+        <div class="metric"><strong>MSFT</strong></div>
+        <div class="research" role="group" aria-label="报告" data-label-en="Report">
+          <button type="button" data-view="business" aria-pressed="true"><svg><use href="#doc"/></svg><span data-en="Business analysis">业务分析</span><svg><use href="#chevron"/></svg></button>
+          <button type="button" data-view="contents"><svg><use href="#list"/></svg><span data-en="Contents">目录</span><svg><use href="#chevron"/></svg></button>
+          <button type="button" data-view="ask"><svg><use href="#ask"/></svg><span data-en="Ask Spontra">问 Spontra</span><svg><use href="#chevron"/></svg></button>
+        </div>
+      </section>
+
+      <section id="view-valuation" class="panel feature opposite" aria-labelledby="valuation-title">
         <span class="anchor" aria-hidden="true" id="valuation"></span>
         <h2 id="valuation-title"><svg><use href="#dial"/></svg><span data-en="Valuation">公司估值</span><small>DEMO</small></h2>
         <div class="estimates">
@@ -180,18 +243,21 @@
         </div>
       </section>
 
-      <section id="view-fundamentals" class="panel feature opposite" aria-labelledby="research-title">
-        <span class="anchor" aria-hidden="true" id="fundamentals"></span>
-        <h2 id="research-title"><svg><use href="#building"/></svg><span data-en="Company research">公司研究</span><small class="demo">DEMO</small></h2>
-        <div class="metric"><strong>MSFT</strong></div>
-        <div class="research" role="group" aria-label="报告" data-label-en="Report">
-          <button type="button" data-view="business" aria-pressed="true"><svg><use href="#doc"/></svg><span data-en="Business analysis">业务分析</span><svg><use href="#chevron"/></svg></button>
-          <button type="button" data-view="contents"><svg><use href="#list"/></svg><span data-en="Contents">目录</span><svg><use href="#chevron"/></svg></button>
-          <button type="button" data-view="ask"><svg><use href="#ask"/></svg><span data-en="Ask Spontra">问 Spontra</span><svg><use href="#chevron"/></svg></button>
+      <section id="view-technicals" class="panel feature" aria-labelledby="charts-title">
+        <span class="anchor" aria-hidden="true" id="technicals"></span>
+        <h2 id="charts-title"><svg><use href="#chart"/></svg><span data-en="Price chart">技术面</span></h2>
+        <div class="quote"><span>AMZN</span><time datetime="2026-12-24">2026.12.24</time></div>
+        <div class="metric"><strong>$274.21</strong><span>+0.35%</span></div>
+        <div class="plot" role="slider" aria-label="历史收盘价" data-label-en="Closing price" tabindex="0"></div>
+        <div class="switch" role="group" aria-label="时间范围" data-label-en="Time range">
+          <button type="button" data-view="amzn1" data-en="1M">1 个月</button>
+          <button type="button" data-view="amzn3" data-en="3M">3 个月</button>
+          <button type="button" data-view="amzn6" data-en="6M">6 个月</button>
+          <button type="button" data-view="amzn" data-en="1Y" aria-pressed="true">1 年</button>
         </div>
       </section>
 
-      <section id="view-macro" class="panel feature" aria-labelledby="macro-title">
+      <section id="view-macro" class="panel feature opposite" aria-labelledby="macro-title">
         <span class="anchor" aria-hidden="true" id="macro"></span>
         <h2 id="macro-title"><svg><use href="#globe"/></svg><span data-en="Macro">宏观</span></h2>
         <div class="quote"><span>10Y − 2Y</span><time datetime="2026-12-24">2026.12.24</time></div>
@@ -208,9 +274,9 @@
         </button>
         <span class="count" aria-hidden="true">01</span>
         <div class="progress"><i></i></div>
-        <span aria-hidden="true">05</span>
+        <span aria-hidden="true">06</span>
       </div>
-      <a class="next" href="#technicals" aria-label="下一屏" data-label-en="Next screen"><svg><use href="#down"/></svg></a>
+      <a class="next" href="#review" aria-label="下一屏" data-label-en="Next screen"><svg><use href="#down"/></svg></a>
       <footer id="view-setup" class="panel finale">
         <span class="anchor" aria-hidden="true" id="setup"></span>
         <div class="end-actions">
@@ -228,6 +294,34 @@
       </footer>
     </div>
   </main>
+  <dialog class="sheet" id="source" aria-labelledby="source-title" data-lenis-prevent>
+    <form method="dialog"><button class="close" type="submit" aria-label="关闭" data-label-en="Close"><svg><use href="#close"/></svg></button></form>
+    <small data-en="DEMO · Fictional company">DEMO · 虚构公司</small>
+    <h2 id="source-title" data-en="Project update">项目进展公告</h2>
+    <div class="source-row"><time datetime="2026-10-10">10.10</time><div><span data-en="Why I bought">我的买入理由</span><strong id="source-reason"></strong></div></div>
+    <div class="source-row"><time datetime="2026-11-08">11.08</time><div><span data-en="Sample filing">模拟公告原文</span><p><span data-en="The company has moved final acceptance of its flagship project ">本公司旗舰项目的验收时间</span><mark data-en="from this quarter to next quarter.">由本季度推迟至下季度。</mark></p></div></div>
+    <div class="finding"><span data-en="What is still unknown">待核实</span><strong id="uncertain"></strong></div>
+    <p class="scope" data-en="Illustrative review. The filing, investment reasons and notes are fictional.">公告、买入理由与复盘点评均为虚构示例。</p>
+  </dialog>
+  <dialog class="sheet" id="model" aria-labelledby="model-title" data-lenis-prevent>
+    <form method="dialog"><button class="close" type="submit" aria-label="关闭" data-label-en="Close"><svg><use href="#close"/></svg></button></form>
+    <small data-en="DEMO · $100,000 portfolio">DEMO · 10 万美元模拟账户</small>
+    <h2 id="model-title" data-en="Portfolio scenarios">组合损益试算</h2>
+    <table>
+      <thead><tr><th scope="col" data-en="Scenario">情景</th><th scope="col" id="scenario-now"></th><th scope="col" data-en="At 15%">假设 15%</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-en="Market −15%">大盘跌 15%</th><td id="model-loss"></td><td>−$12,600</td></tr>
+        <tr><th scope="row" data-en="Only DEMO +20%">仅 DEMO 涨 20%</th><td id="model-gain"></td><td>+$3,000</td></tr>
+        <tr><th scope="row" data-en="Cash">现金余额</th><td id="model-cash"></td><td>$25,000</td></tr>
+      </tbody>
+    </table>
+    <div class="finding"><div class="case-line"><span data-en="Loss at 15%">下跌时</span><strong id="model-down"></strong></div><div class="case-line"><span data-en="Gain at 15%">上涨时</span><strong id="model-up"></strong></div></div>
+    <details><summary data-en="Assumptions">试算条件</summary>
+      <p data-en="DEMO has a beta of 1.6. Six other stocks each make up 10% and have a beta of 1. The rest is cash. A 15% market fall implies a 24% drop in DEMO and 15% in the other stocks. In the separate upside scenario only DEMO rises.">DEMO 的贝塔系数为 1.6，另外六只股票各占 10%，贝塔系数均为 1。其余为现金。大盘跌 15% 时，假设 DEMO 跌 24%，其余股票跌 15%。上涨情景单独计算，仅 DEMO 上涨。</p>
+      <p data-en="The 15% limit is a personal setting in this example. Only DEMO and cash change. No leverage, fees, tax or slippage.">15% 为示例用户自设的单股上限。试算只改变 DEMO 和现金，无杠杆，忽略税费与滑点。</p>
+    </details>
+    <p class="scope" data-en="Illustrative only. No trading or investment advice. Access to real holdings requires authorization.">网页示例仅供试算，不执行交易，不构成投资建议。实际持仓功能仅限已授权账户。</p>
+  </dialog>
   <dialog id="viewer" aria-label="界面预览" data-label-en="Screen viewer" data-lenis-prevent>
     <button class="close" type="button" aria-label="关闭" data-label-en="Close" autofocus><svg><use href="#close"/></svg></button>
     <button class="prev-screen" type="button" aria-label="上一张" data-label-en="Previous screen"><svg><use href="#chevron"/></svg></button>
