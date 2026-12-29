@@ -10,19 +10,7 @@ function positionReview({ label, onEdit, onOpen, onClose, reduced }) {
   const reasons = [...document.querySelectorAll('[data-reason]')];
   const presets = [...document.querySelectorAll('[data-weight]')];
   const dollars = amount => '$' + Math.abs(amount).toLocaleString('en-US');
-  const limit = 15;
-  const max = Number(slider.max);
-  const svg = $('.gauge svg');
-  const ticks = [];
-  const turn = pct => -90 + 180 * pct / max;
-  for (let n = 0; n <= 2 * max; n++) {
-    const tick = document.createElementNS(svg.namespaceURI, 'path');
-    tick.setAttribute('d', n === 2 * limit ? 'M150 8v37' : n % 10 ? 'M150 17v18' : 'M150 14v22');
-    tick.setAttribute('transform', 'rotate(' + turn(n / 2) + ' 150 154)');
-    if (n === 2 * limit) tick.classList.add('marker');
-    ticks.push(tick);
-    svg.append(tick);
-  }
+  const { limit, max } = positionGauge;
   let reason = 'project';
 
   function explain(animate = false) {
@@ -73,10 +61,7 @@ function positionReview({ label, onEdit, onOpen, onClose, reduced }) {
     $('#limit-state').textContent = !gap ? label('正好达到上限', 'At my limit')
       : label((less ? '超出 ' : '低于上限 ') + change + ' 个百分点',
         change + (change === 1 ? ' pt' : ' pts') + (less ? ' over limit' : ' below limit'));
-    ticks.forEach((tick, i) => {
-      tick.classList.toggle('filled', i <= weight * 2);
-      tick.classList.toggle('excess', i > limit * 2 && i <= weight * 2);
-    });
+    positionGauge.paint(weight);
     $('#weight-now').textContent = $('#scenario-now').textContent = label('当前 ', 'Now ') + weight + '%';
     $('#loss-now').textContent = dollars(loss);
     $('#model-loss').textContent = '−' + dollars(loss);

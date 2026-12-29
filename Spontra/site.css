@@ -94,7 +94,7 @@ img { display: block; }
 .invite.mini { margin-left: 14px; font-size: 13px; padding: 0 19px; height: 39px; gap: 8px; }
 .invite.mini svg { width: 14px; height: 14px; }
 .invite.primary { padding: 0 25px; height: 54px; font-size: 16px; letter-spacing: -.015em; }
-.boot .panel:not(.hero), .boot .reel-controls { display: none; }
+.boot .panel:not(.hero), .boot .reel-controls { display: none !important; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .brand h1 { font: inherit; }
 html.static .invite.mini, html.static .reel-controls,
@@ -444,7 +444,7 @@ body.playing .play, body:not(.playing) .pause { display: none; }
   #tour { min-height: 41px; font-size: 14px; }
   #tour svg { width: 20px; height: 20px; padding: 3px 2px 3px 4px; }
   .rig, .ready .wing { top: calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .5); }
-  .rig { width: calc(var(--device) * 1.144); transform: translate(-50%, -50%) translateY(9.4svh) scale(.86); }
+  .rig { width: calc(var(--device) * 1.144); transform: translate(-50%, -50%) translateY(9.4svh) scale(.832); }
   .boot .phone { transform: perspective(calc(var(--device) * 5.4)) rotateZ(5deg) rotateY(19deg) rotateX(5deg); }
   .panel.feature {
     max-width: 450px;

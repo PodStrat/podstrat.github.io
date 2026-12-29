@@ -30,10 +30,6 @@
   photo.append(fullSize);
   const transport = $('.transport');
   const motion = $('.backdrop');
-  const localized = all('[data-en], [data-label-en]').map(el => {
-    const attr = el.hasAttribute('data-label-en') ? 'aria-label' : null;
-    return { el, attr, zh: attr ? el.getAttribute(attr) : el.textContent, en: el.dataset.labelEn || el.dataset.en };
-  });
 
   // Native tap centres in percent, measured on the 1206 × 2622 captures.
   const tapTargets = {
@@ -85,17 +81,12 @@
   }
 
   function applyLanguage(value) {
-    root.lang = value;
-    for (const { el, attr, zh, en: english } of localized) {
-      if (attr) el.setAttribute(attr, label(zh, english));
-      else el.textContent = label(zh, english);
-    }
+    localize(value);
     document.title = label('Spontra | 美股持仓复盘', 'Spontra | US stock portfolio review');
     $('meta[name="description"]').content = label(
       '对照公司公告复核买入理由，按自己的仓位上限试算组合风险。体验 Spontra 美股持仓复盘示例，查看 iPhone 上的公司研究、估值和持仓分析。',
       'Check why you bought against company filings and test portfolio risk against your own position limit. Explore Spontra for iPhone.'
     );
-    $('#language').textContent = label('EN', '中文');
     $('#language').setAttribute('aria-label', label('EN · English', '中文 · 简体中文'));
     review.refresh();
     if (gallery.includes(selected)) $('.screen', display).alt = screenTitle(selected);
@@ -442,7 +433,7 @@
     } else rig.style.opacity = 1;
     const x = mobile ? 0 : extent * orbit * (.211 - hero * .021);
     const y = height * (mobile ? .094 * hero - .038 * (1 - hero) - .048 * end : .012 * hero - (flat ? .065 : .088) * end);
-    const size = mobile ? 1.144 - hero * .16 - end * .42 : 1.045 - hero * .068 - end * (flat ? .48 : .366);
+    const size = mobile ? 1.144 - hero * .192 - end * .42 : 1.045 - hero * .068 - end * (flat ? .48 : .366);
     const yaw = still ? 0 : 19 * hero - 12 * side[a] * arc;
     const pitch = still ? 0 : hero * 5 + arc * 9;
     const roll = still ? 0 : (mobile ? 5 : 10) * hero - 5 * side[a] * arc;
